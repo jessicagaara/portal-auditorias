@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qualidade e treinamento na logística · Jessica Rodrigues</title>
+<meta name="description" content="Portal da Qualidade, aplicativo de auditoria, robô de dados e jogos de treinamento para centros de distribuição. Demonstração com dados inventados.">
+<!-- cartão que aparece quando o link é compartilhado -->
+<meta property="og:title" content="Qualidade e treinamento na logística">
+<meta property="og:description" content="Portal, aplicativo de auditoria, robô e jogos de treinamento. Demonstração com dados inventados.">
+<meta property="og:image" content="https://jessicagaara.github.io/portal-auditorias/imagens/portal-auditorias-de-to.jpg">
+<meta property="og:type" content="website">
+<style>
+  /* cores e tipografia da página inicial */
+  :root { --tinta: #1c2233; --cinza: #5c6577; --linha: #dbe3f2; --azul: #3457d5; --fundo: #f2f4f9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--tinta); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  header { background: #111a30; color: #fff; }
+  header div, main, footer { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  header div { padding-top: 56px; padding-bottom: 52px; }
+  h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.12; margin: 0 0 14px; max-width: 18ch; text-wrap: balance; }
+  header p { margin: 0; max-width: 58ch; color: #c3d0fd; font-size: 1.06rem; }
+  header .quem { color: #fff; font-weight: 600; margin-bottom: 18px; font-size: 1rem; }
+  h2 { font-size: 1.3rem; margin: 44px 0 14px; }
+  .grade { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  a.card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+  a.card:hover, a.card:focus-visible { border-color: var(--azul); transform: translateY(-2px); }
+  a.card img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: top; display: block; border-bottom: 1px solid var(--linha); }
+  a.card div { padding: 16px 18px 18px; }
+  a.card b { font-size: 1.1rem; display: block; margin-bottom: 4px; }
+  a.card span { color: var(--cinza); font-size: .95rem; display: block; }
+  a.card em { font-style: normal; color: var(--azul); font-weight: 600; display: block; margin-top: 10px; }
+  .aviso { background: #fff; border: 1px solid var(--linha); border-radius: 12px; padding: 14px 18px; margin: 28px 0 0; color: var(--cinza); }
+  footer { padding-top: 34px; padding-bottom: 48px; color: var(--cinza); }
+  footer a { color: var(--azul); font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) { a.card { transition: none; } }
+</style>
+</head>
+<body>
+<header><div>
+  <p class="quem">Jessica Rodrigues</p>
+  <h1>Qualidade e treinamento na logística</h1>
+  <p>Ferramentas para um centro de distribuição auditar o processo, tratar o que saiu do padrão e treinar as pessoas. Tudo abre no navegador: clique e use.</p>
+</div></header>
+<main>
+  <h2>Sistema de qualidade</h2>
+  <div class="grade">
+    <a class="card" href="apps-script/previa/index.html"><img src="imagens/portal-auditorias-de-to.jpg" alt="Página de auditorias de carga do portal" width="1279" height="857"><div><b>Portal da Qualidade</b><span>13 páginas: auditorias, efeito no Mis-scan, não conformidades urgentes, lideranças e calendário de turmas.</span><em>Abrir o portal</em></div></a>
+    <a class="card" href="appsheet/previa/"><img src="imagens/aplicativo.jpg" alt="Telas do aplicativo de auditoria" width="1279" height="857" loading="lazy"><div><b>Aplicativo de auditoria</b><span>Checklist com fotos, conferência de carga e registro de não conformidade urgente, feito para o coletor de dados.</span><em>Abrir o aplicativo</em></div></a>
+  </div>
+  <h2>Jogos de treinamento</h2>
+  <div class="grade">
+    <a class="card" href="jogos/monte-a-saca.html"><img src="imagens/jogo-monte-a-saca.jpg" alt="Jogo Monte a saca, com pacote na esteira" width="1279" height="857" loading="lazy"><div><b>Monte a saca</b><span>O pacote chega pela esteira e o jogador decide: vai na saca, na scuttle, para outra rota ou para a tratativa?</span><em>Jogar</em></div></a>
+    <a class="card" href="jogos/arrume-a-scuttle.html"><img src="imagens/jogo-arrume-a-scuttle.jpg" alt="Jogo Arrume a scuttle, com pacotes encaixados" width="1279" height="857" loading="lazy"><div><b>Arrume a scuttle</b><span>Encaixe frágeis, líquidos e volumosos sem deixar buraco. Menos de 70% de ocupação e a pilha tomba.</span><em>Jogar</em></div></a>
+  </div>
+  <p class="aviso">Demonstração com dados inventados: pessoas, códigos, destinos e números não são de nenhuma operação real.</p>
+</main>
+<footer><a href="https://github.com/jessicagaara/portal-auditorias">Ver o código no GitHub</a></footer>
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aplicativo de Auditoria · prévia</title>
+<style>
+  :root { --cor: #1F5FAE; --cor2: #E8EFF8; --tx: #1E2329; --tx2: #5E6670; --linha: #E2E5EA; --fundo: #F4F6F9;
+          --ok: #2E7D4F; --okf: #E3F1E7; --nc: #B3352A; --ncf: #F8E0DB; --na: #6B6F76; --naf: #ECEDEF; --at: #B86E00; --atf: #FBEFD9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--tx); background: #D9DEE6; }
+  .aviso { text-align: center; font-size: 13px; color: var(--tx2); padding: 10px 12px 0; }
+  .aviso a { color: var(--cor); }
+  .celular { width: 400px; height: 800px; margin: 12px auto 24px; background: var(--fundo); border-radius: 28px; overflow: hidden;
+             box-shadow: 0 0 0 10px #22262C, 0 18px 40px rgba(0,0,0,.25); display: flex; flex-direction: column; position: relative; }
+  @media (max-width: 460px) { body { background: var(--fundo); } .aviso { display: none; } .celular { width: 100%; height: 100vh; height: 100dvh; margin: 0; border-radius: 0; box-shadow: none; } }
+  header { background: var(--cor); color: #fff; display: flex; align-items: center; gap: 10px; padding: 14px 14px; min-height: 56px; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header button { background: none; border: 0; color: #fff; font-size: 22px; cursor: pointer; padding: 2px 6px; line-height: 1; }
+  .sinc { font-size: 12px; background: rgba(255,255,255,.18); border-radius: 12px; padding: 3px 9px; }
+  main { flex: 1; overflow-y: auto; padding: 12px; }
+  nav { display: flex; border-top: 1px solid var(--linha); background: #fff; }
+  nav button { flex: 1; background: none; border: 0; padding: 8px 2px 10px; font-size: 11px; color: var(--tx2); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  nav button svg { width: 22px; height: 22px; }
+  nav button.ativo { color: var(--cor); font-weight: 600; }
+  .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { background: #fff; border-radius: 12px; border: 1px solid var(--linha); overflow: hidden; cursor: pointer; text-align: left; padding: 0; font: inherit; color: inherit; }
+  .card .ic { background: var(--cor2); height: 104px; display: flex; align-items: center; justify-content: center; }
+  .card .ic svg { width: 64px; height: 64px; }
+  .card .nm { padding: 9px 11px; font-weight: 600; }
+  .card .nm small { display: block; font-weight: 400; color: var(--tx2); font-size: 12px; }
+  .bloco { background: #fff; border: 1px solid var(--linha); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .bloco h2 { font-size: 15px; margin: 0 0 8px; }
+  label.campo { display: block; margin-bottom: 12px; font-size: 13px; color: var(--tx2); }
+  label.campo b { color: var(--nc); font-weight: 400; }
+  .campo input, .campo select, .campo textarea { display: block; width: 100%; margin-top: 4px; font: inherit; color: var(--tx); padding: 11px 10px; border: 1px solid #C9CED6; border-radius: 8px; background: #fff; }
+  .campo input[readonly] { background: var(--fundo); color: var(--tx2); }
+  .campo textarea { min-height: 70px; resize: vertical; }
+  .botoes { display: flex; gap: 8px; }
+  .btn { border: 0; border-radius: 10px; padding: 13px 14px; font: inherit; font-weight: 600; cursor: pointer; background: var(--cor); color: #fff; flex: 1; }
+  .btn.sec { background: #fff; color: var(--cor); border: 1px solid var(--cor); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .flutua { position: sticky; bottom: 0; padding-top: 8px; background: linear-gradient(transparent, var(--fundo) 30%); }
+  .etapa { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--tx2); margin: 14px 2px 6px; }
+  .item { background: #fff; border: 1px solid var(--linha); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; }
+  .item .q { font-weight: 600; }
+  .item .meta { font-size: 12px; color: var(--tx2); margin: 2px 0 9px; }
+  .cnc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .cnc button { border: 1px solid #C9CED6; background: #fff; border-radius: 9px; padding: 11px 0; font: inherit; font-weight: 700; cursor: pointer; color: var(--tx2); }
+  .cnc button.c.on { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .cnc button.n.on { background: var(--nc); border-color: var(--nc); color: #fff; }
+  .cnc button.a.on { background: var(--na); border-color: var(--na); color: #fff; }
+  .detalhe { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--linha); }
+  .chip { display: inline-block; font-size: 12px; border-radius: 10px; padding: 2px 8px; font-weight: 600; }
+  .chip.ok { background: var(--okf); color: var(--ok); } .chip.nc { background: var(--ncf); color: var(--nc); }
+  .chip.at { background: var(--atf); color: var(--at); } .chip.na { background: var(--naf); color: var(--na); }
+  .grav { font-size: 11px; font-weight: 700; border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
+  .grav.Crítico { background: var(--ncf); color: var(--nc); } .grav.Maior { background: var(--atf); color: var(--at); } .grav.Menor { background: var(--naf); color: var(--na); }
+  .fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+  .foto { aspect-ratio: 1; border: 1px dashed #AEB5BF; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; color: var(--tx2); cursor: pointer; background: #fff center/cover no-repeat; position: relative; text-align: center; padding: 4px; }
+  .foto.tem { border-style: solid; color: transparent; }
+  .foto.tem span { position: absolute; bottom: 4px; left: 4px; background: rgba(0,0,0,.55); color: #fff; border-radius: 6px; padding: 0 5px; }
+  .foto input { display: none; }
+  .barra { height: 8px; background: var(--linha); border-radius: 4px; overflow: hidden; margin: 6px 0 2px; }
+  .barra i { display: block; height: 100%; background: var(--cor); }
+  .linha { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--linha); cursor: pointer; }
+  .linha:last-child { border-bottom: 0; }
+  .linha .mini { width: 46px; height: 46px; border-radius: 8px; flex: none; background: var(--cor2) center/cover no-repeat; }
+  .linha .tx { flex: 1; min-width: 0; }
+  .linha .tx div { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .linha .tx small { color: var(--tx2); font-size: 12px; }
+  .num { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-bottom: 10px; }
+  .num div { background: #fff; border: 1px solid var(--linha); border-radius: 10px; padding: 10px 4px; }
+  .num b { display: block; font-size: 22px; }
+  .num small { color: var(--tx2); font-size: 12px; }
+  .grande { font-size: 40px; font-weight: 700; text-align: center; margin: 6px 0 0; }
+  .sub { text-align: center; color: var(--tx2); font-size: 13px; margin-bottom: 6px; }
+  .tos { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 12px; }
+  .tos span { background: var(--cor2); color: var(--cor); border-radius: 8px; padding: 3px 8px; font-size: 13px; }
+  .pos { display: grid; grid-template-columns: 70px 1fr; gap: 8px; align-items: center; }
+  .toast { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); background: #22262C; color: #fff; padding: 9px 14px; border-radius: 10px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+  .toast.on { opacity: 1; }
+  .vazio { text-align: center; color: var(--tx2); padding: 24px 8px; }
+  p.ex { font-size: 13px; color: var(--tx2); margin: 0 0 10px; }
+</style>
+</head>
+<body>
+<div class="aviso">Prévia com dados fictícios do aplicativo de auditoria (feito em AppSheet, roda no coletor de dados). Nada é gravado: ao recarregar a página tudo volta ao início. · <a href="../../apps-script/previa/index.html">ver o portal</a></div>
+<div class="celular">
+  <header><button id="voltar" aria-label="Voltar" hidden>&#8592;</button><h1 id="titulo">Auditoria</h1><span class="sinc" id="sinc">sincronizado</span></header>
+  <main id="tela"></main>
+  <nav id="menu"></nav>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+/* ---------- dados fictícios ---------- */
+const AUDITORES = [{ id: "AUX-01", nome: "Auditor Exemplo 1", turno: "T1" }, { id: "AUX-02", nome: "Auditor Exemplo 2", turno: "T2" }, { id: "AUX-03", nome: "Auditor Exemplo 3", turno: "T3" }];
+const TURNOS = [{ id: "T1", ini: 6, fim: 15 }, { id: "T2", ini: 15, fim: 23 }, { id: "T3", ini: 23, fim: 6 }];
+const LIDERES = ["Líder Exemplo A", "Líder Exemplo B", "Líder Exemplo C", "Líder Exemplo D"];
+const COLABS = Array.from({ length: 24 }, (_, i) => ({ cod: "OPS9000" + String(i + 1).padStart(2, "0"), nome: "Pessoa Exemplo " + (i + 1) }));
+const DESTINOS = ["CD-01", "CD-02", "HUB-03", "CD-04", "HUB-05", "HUB-06"];
+const AREAS = [
+  { id: "INB", nome: "Inbound", setores: ["Line Haul", "First Mile", "Stage In"] },
+  { id: "PRO", nome: "Esteira", setores: ["Esteiras", "Termoplástica", "Rejeito"] },
+  { id: "OUT", nome: "Outbound", setores: ["Puxada", "Stage Out", "Carregamento"] },
+  { id: "EHA", nome: "Tratativas", setores: ["Devoluções", "Tratativa"] }
+];
+/* Checklist: etapa, pergunta, gravidade e o que o item pede quando é NC */
+const it = (etapa, q, grav, pede) => ({ etapa, q, grav, foto: pede.includes("F"), local: pede.includes("L"), to: pede.includes("T"), destino: pede.includes("D") });
+const CHECK = {
+  INB: [it("1. Descarga", "Veículo sem calço nas rodas", "Crítico", "FL"), it("1. Descarga", "Volumes bipados dentro do veículo", "Crítico", "FLT"),
+        it("2. Recebimento", "Recebimento sem um volume por vez", "Crítico", "FLTD"), it("2. Recebimento", "Volume com avaria não separado", "Maior", "FLT"),
+        it("2. Recebimento", "Pacote no chão", "Menor", "FL")],
+  PRO: [it("1. Indução", "Pacote induzido sem etiqueta legível", "Maior", "FT"), it("1. Indução", "Mais de um pacote por vez na esteira", "Crítico", "FLT"),
+        it("2. Saída da esteira", "Gaiola sem identificação de destino", "Maior", "FLD"), it("2. Saída da esteira", "Pacote em gaiola de outro destino", "Crítico", "FLTD"),
+        it("3. Organização", "Saca aberta ou fora da gaiola", "Menor", "FL")],
+  OUT: [it("1. Puxada", "Gaiola puxada sem bipar", "Crítico", "FLTD"), it("1. Puxada", "Gaiola sem lacre", "Maior", "FL"),
+        it("2. Carregamento", "Saca carregada em veículo de outro destino", "Crítico", "FLTD"), it("2. Carregamento", "Doca sem conferência final", "Maior", "L"),
+        it("3. Organização", "Corredor obstruído", "Menor", "FL")],
+  EHA: [it("1. Triagem", "Pacote sem registro do motivo", "Maior", "FT"), it("1. Triagem", "Pacote parado há mais de 24 h", "Maior", "FT"),
+        it("2. Devolução", "Pacote devolvido sem etiqueta nova", "Crítico", "FTD"), it("2. Devolução", "Área de tratativa desorganizada", "Menor", "F")]
+};
+const PESO = { "Crítico": 3, "Maior": 2, "Menor": 1 };
+const TIPOS_NC = ["Segurança de pessoas", "Risco de perda ou extravio", "Irregularidade operacional", "Avaria com vazamento", "Risco imediato de Mis-scan"];
+const ESTEIRAS = { "Esteira A": 8, "Esteira B": 6 };
+
+/* foto de exemplo (desenho simples, sem imagem real) */
+const fotoEx = (cor, txt) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='${cor}22'/><rect x='30' y='110' width='140' height='50' rx='6' fill='${cor}' opacity='.45'/><rect x='60' y='70' width='60' height='45' rx='4' fill='${cor}' opacity='.7'/><text x='100' y='40' font-family='sans-serif' font-size='18' text-anchor='middle' fill='${cor}'>${txt}</text></svg>`).replace(/'/g, "%27");
+const agora = new Date();
+const hm = (d) => d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+const dmhm = (d) => d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " " + hm(d);
+const turnoDa = (d) => { const h = d.getHours(); return h >= 6 && h < 15 ? "T1" : h >= 15 && h < 23 ? "T2" : "T3"; };
+const fimTurno = (d) => { const t = TURNOS.find(x => x.id === turnoDa(d)), f = new Date(d); f.setMinutes(0, 0, 0); f.setHours(t.fim); if (f <= d) f.setDate(f.getDate() + 1); return f; };
+const antes = (h) => new Date(agora.getTime() - h * 36e5);
+
+const S = {
+  auditor: "AUX-01", aba: "inicio", pilha: [], seq: 1,
+  auditorias: [
+    { id: "A-ex1", quando: antes(5), area: "PRO", setor: "Esteiras", lider: LIDERES[1], turno: "T1", resp: { 0: "C", 1: "NC", 2: "C", 3: "C", 4: "NA" }, det: { 1: { obs: "Dois pacotes induzidos juntos", colab: COLABS[3].nome, fotos: [fotoEx("#B3352A", "Foto 1")], tos: ["TO-EX-0001"] } }, fim: true },
+    { id: "A-ex2", quando: antes(26), area: "OUT", setor: "Carregamento", lider: LIDERES[2], turno: "T2", resp: { 0: "C", 1: "C", 2: "C", 3: "C", 4: "C" }, det: {}, fim: true }
+  ],
+  ncs: [
+    { id: "NC-1", quando: antes(2), area: "PRO", setor: "Esteiras", local: "Saída 4", tipo: "Irregularidade operacional", desc: "Sacas no chão embaixo da esteira", lider: LIDERES[0], fotoA: fotoEx("#B3352A", "Antes"), status: "Aberta" },
+    { id: "NC-2", quando: antes(4), area: "INB", setor: "First Mile", local: "Doca 12", tipo: "Risco de perda ou extravio", desc: "Pacotes fora da área demarcada", lider: LIDERES[3], fotoA: fotoEx("#B3352A", "Antes"), status: "Aberta" },
+    { id: "NC-3", quando: antes(20), area: "OUT", setor: "Stage Out", local: "Rua C", tipo: "Segurança de pessoas", desc: "Pallet obstruindo o corredor de emergência", lider: LIDERES[1], fotoA: fotoEx("#B3352A", "Antes"), status: "Corrigida", fotoD: fotoEx("#2E7D4F", "Depois"), conf: antes(18), obs: "" },
+    { id: "NC-4", quando: antes(27), area: "PRO", setor: "Termoplástica", local: "Mesa 2", tipo: "Risco imediato de Mis-scan", desc: "Etiquetas soltas na bancada", lider: LIDERES[2], fotoA: fotoEx("#B3352A", "Antes"), status: "Não corrigida", conf: antes(25), obs: "Etiquetas continuavam na bancada" }
+  ],
+  wtos: [{ id: "W-1", quando: antes(3), colab: COLABS[7].nome, destino: "HUB-03", erros: 0, obs: "Carregamento acompanhado do início ao fim", fotos: [fotoEx("#1F5FAE", "Foto 1")] }],
+  checks: []
+};
+S.ncs.forEach(n => n.prazo = fimTurno(n.quando));
+
+/* ---------- ícones ---------- */
+const IC = {
+  INB: `<svg viewBox="0 0 64 64" fill="none" stroke="#1F5FAE" stroke-width="3.5" stroke-linejoin="round"><path d="M8 28 32 12l24 16v26H8z"/><rect x="22" y="34" width="20" height="20"/><path d="M22 41h20M22 47h20"/></svg>`,
+  PRO: `<svg viewBox="0 0 64 64" fill="none" stroke="#1F5FAE" stroke-width="3.5" stroke-linejoin="round"><rect x="6" y="38" width="52" height="10" rx="5"/><circle cx="16" cy="43" r="1.5" fill="#1F5FAE"/><circle cx="32" cy="43" r="1.5" fill="#1F5FAE"/><circle cx="48" cy="43" r="1.5" fill="#1F5FAE"/><rect x="14" y="22" width="14" height="14"/><rect x="34" y="26" width="10" height="10"/><path d="M12 48l-4 8M52 48l4 8"/></svg>`,
+  OUT: `<svg viewBox="0 0 64 64" fill="none" stroke="#1F5FAE" stroke-width="3.5" stroke-linejoin="round"><rect x="6" y="20" width="32" height="24"/><path d="M38 28h10l8 9v7H38z"/><circle cx="17" cy="48" r="5"/><circle cx="47" cy="48" r="5"/></svg>`,
+  EHA: `<svg viewBox="0 0 64 64" fill="none" stroke="#1F5FAE" stroke-width="3.5" stroke-linejoin="round"><path d="M8 20 28 10l20 10v24L28 54 8 44z"/><path d="M8 20l20 10 20-10M28 30v24"/><path d="M50 34l8 14H42z" stroke="#B86E00"/></svg>`,
+  CHK: `<svg viewBox="0 0 64 64" fill="none" stroke="#1F5FAE" stroke-width="3.5" stroke-linejoin="round"><rect x="12" y="10" width="34" height="46" rx="4"/><path d="M19 24l3 3 6-6M19 36l3 3 6-6M32 24h8M32 36h8"/><path d="M50 36a7 7 0 1 0 0 .1M50 50s7-7 7-13" stroke="#B86E00"/></svg>`,
+  WTO: `<svg viewBox="0 0 64 64" fill="none" stroke="#1F5FAE" stroke-width="3.5" stroke-linejoin="round"><rect x="8" y="34" width="14" height="14"/><rect x="22" y="34" width="14" height="14"/><rect x="15" y="22" width="12" height="12"/><path d="M6 52h34"/><circle cx="44" cy="22" r="10"/><path d="M51 29l7 7M40 22l3 3 5-6"/></svg>`,
+  casa: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9H3z"/></svg>`,
+  alerta: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 21h20zM12 10v5M12 18v.5"/></svg>`,
+  lista: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg>`,
+  info: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>`
+};
+
+/* ---------- utilidades de tela ---------- */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const op = (lista, sel, vazio) => (vazio ? `<option value="">${vazio}</option>` : "") + lista.map(v => { const [val, txt] = Array.isArray(v) ? v : [v, v]; return `<option value="${esc(val)}"${val === sel ? " selected" : ""}>${esc(txt)}</option>`; }).join("");
+const nomeAud = (id) => (AUDITORES.find(a => a.id === id) || {}).nome || id;
+const area = (id) => AREAS.find(a => a.id === id);
+function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("on"), 2200); sincroniza(); }
+function sincroniza() { const s = $("#sinc"); s.textContent = "enviando…"; setTimeout(() => s.textContent = "sincronizado", 900); }
+
+/* fotos: até max; cada caixa aparece depois que a anterior foi preenchida (como o Show_If do app) */
+function fotosHtml(chave, fotos, max, primeiraTxt) {
+  let h = '<div class="fotos">';
+  for (let i = 0; i < Math.min(max, fotos.length + 1); i++) {
+    const f = fotos[i], rot = i === 0 && primeiraTxt ? primeiraTxt : "Foto " + (i + 1) + " (opcional)";
+    h += `<label class="foto${f ? " tem" : ""}" style="${f ? `background-image:url('${f}')` : ""}">${f ? `<span>Foto ${i + 1}</span>` : "📷<br>" + rot}<input type="file" accept="image/*" capture="environment" data-foto="${chave}" data-i="${i}"></label>`;
+  }
+  return h + `</div>${fotos.length >= max ? `<p class="ex">Limite de ${max} fotos.</p>` : ""}`;
+}
+let FOTOS = {};   /* chave -> lista de fotos do formulário aberto */
+document.addEventListener("change", (e) => {
+  const inp = e.target; if (!inp.dataset || !inp.dataset.foto || !inp.files[0]) return;
+  if (window.guardaForm) guardaForm();   /* guarda o que já foi digitado antes de redesenhar */
+  const k = inp.dataset.foto, i = +inp.dataset.i; (FOTOS[k] = FOTOS[k] || [])[i] = URL.createObjectURL(inp.files[0]);
+  render();
+});
+
+/* ---------- navegação ---------- */
+function vai(tela, dados) { S.pilha.push({ tela, dados }); render(); $("#tela").scrollTop = 0; }
+function volta() { S.pilha.pop(); FOTOS = {}; render(); }
+function aba(a) { S.aba = a; S.pilha = []; FOTOS = {}; render(); $("#tela").scrollTop = 0; }
+$("#voltar").onclick = volta;
+
+function render() {
+  const topo = S.pilha[S.pilha.length - 1], t = topo ? TELAS[topo.tela] : TELAS[S.aba];
+  const r = t(topo ? topo.dados : null);
+  $("#titulo").textContent = r.titulo; $("#voltar").hidden = !topo; $("#tela").innerHTML = r.html; window.guardaForm = null;
+  if (r.depois) r.depois();
+  const abertas = S.ncs.filter(n => n.status === "Aberta").length;
+  $("#menu").innerHTML = [["inicio", "Início", IC.casa], ["ncs", "NC urgentes" + (abertas ? ` (${abertas})` : ""), IC.alerta], ["registros", "Meus registros", IC.lista], ["sobre", "Sobre", IC.info]]
+    .map(([k, n, ic]) => `<button class="${S.aba === k && !topo ? "ativo" : ""}" onclick="aba('${k}')">${ic}${n}</button>`).join("");
+}
+
+/* ---------- telas ---------- */
+const TELAS = {
+  inicio() {
+    const cards = AREAS.map(a => `<button class="card" onclick="vai('nova',{area:'${a.id}'})"><div class="ic">${IC[a.id]}</div><div class="nm">${a.nome}<small>auditoria de processo</small></div></button>`).join("")
+      + `<button class="card" onclick="vai('check')"><div class="ic">${IC.CHK}</div><div class="nm">Check de destinos<small>posição x destino</small></div></button>`
+      + `<button class="card" onclick="vai('wto')"><div class="ic">${IC.WTO}</div><div class="nm">Whole TO<small>carregamento inteiro</small></div></button>`;
+    return { titulo: "Auditoria", html: `<label class="campo">Quem está auditando<select onchange="S.auditor=this.value">${op(AUDITORES.map(a => [a.id, a.nome]), S.auditor)}</select></label><div class="grade">${cards}</div>` };
+  },
+
+  /* Nova auditoria: o cabeçalho (auditor, turno, área, setor, líder) */
+  nova(d) {
+    const a = area(d.area), aud = AUDITORES.find(x => x.id === S.auditor);
+    return { titulo: "Nova auditoria · " + a.nome, html: `<div class="bloco">
+      <label class="campo">Data e hora<input readonly value="${dmhm(new Date())}"></label>
+      <label class="campo">Auditor <b>*</b><select id="fAud">${op(AUDITORES.map(x => [x.id, x.nome]), aud.id)}</select></label>
+      <label class="campo">Turno <b>*</b><select id="fTur">${op(TURNOS.map(t => t.id), turnoDa(new Date()))}</select></label>
+      <label class="campo">Área<input readonly value="${a.nome}"></label>
+      <label class="campo">Setor <b>*</b><select id="fSet">${op(a.setores, "", "Escolha o setor")}</select></label>
+      <label class="campo">Líder <b>*</b><select id="fLid">${op(LIDERES, "", "Escolha o líder do setor")}</select></label>
+      <p class="ex">O turno vem pela hora. Ao salvar, o app monta o checklist do setor.</p></div>
+      <div class="botoes flutua"><button class="btn sec" onclick="volta()">Cancelar</button><button class="btn" id="fOk">Salvar e começar</button></div>`,
+      depois() { $("#fOk").onclick = () => {
+        const set = $("#fSet").value, lid = $("#fLid").value;
+        if (!set || !lid) return toast("Preencha setor e líder");
+        const au = { id: "A" + S.seq++, quando: new Date(), area: d.area, setor: set, lider: lid, turno: $("#fTur").value, auditor: $("#fAud").value, resp: {}, det: {}, fim: false };
+        S.auditorias.unshift(au); S.pilha.pop(); vai("checklist", { id: au.id }); toast("Checklist gerado");
+      }; } };
+  },
+
+  /* Checklist: C / NC / NA em cada item; NC abre os campos que o item pede */
+  checklist(d) {
+    const au = S.auditorias.find(x => x.id === d.id), itens = CHECK[au.area], resp = Object.keys(au.resp).length;
+    let h = `<div class="bloco"><b>${esc(au.setor)}</b> · ${au.turno} · ${esc(au.lider)}<div class="barra"><i style="width:${resp / itens.length * 100}%"></i></div><small>${resp} de ${itens.length} itens respondidos</small></div>`, et = "";
+    itens.forEach((x, i) => {
+      if (x.etapa !== et) { et = x.etapa; h += `<div class="etapa">${esc(et)}</div>`; }
+      const r = au.resp[i], det = au.det[i] || {};
+      h += `<div class="item"><div class="q">${esc(x.q)}<span class="grav ${x.grav}">${x.grav}</span></div>
+        <div class="meta">${[x.foto && "pede foto", x.to && "pede TO", x.destino && "pede destino", x.local && "pede local"].filter(Boolean).join(" · ")}</div>
+        <div class="cnc"><button class="c${r === "C" ? " on" : ""}" onclick="responde('${au.id}',${i},'C')">C</button><button class="n${r === "NC" ? " on" : ""}" onclick="responde('${au.id}',${i},'NC')">NC</button><button class="a${r === "NA" ? " on" : ""}" onclick="responde('${au.id}',${i},'NA')">NA</button></div>
+        ${r === "NC" ? `<div class="detalhe"><span class="chip nc">Não conforme</span> ${det.obs ? esc(det.obs) : ""}${det.fotos && det.fotos.length ? ` · ${det.fotos.length} foto${det.fotos.length > 1 ? "s" : ""}` : ""}${det.tos && det.tos.length ? ` · ${det.tos.length} TO` : ""}
+          <div style="margin-top:8px"><button class="btn sec" onclick="vai('nc',{id:'${au.id}',i:${i}})">${det.obs ? "Editar a não conformidade" : "Registrar a não conformidade"}</button></div></div>` : ""}</div>`;
+    });
+    h += `<div class="botoes flutua"><button class="btn" ${resp < itens.length ? "disabled" : ""} onclick="finaliza('${au.id}')">${resp < itens.length ? `Faltam ${itens.length - resp} itens` : "Finalizar auditoria"}</button></div>`;
+    return { titulo: "Checklist · " + area(au.area).nome, html: h };
+  },
+
+  /* Detalhe da não conformidade (Respostas): observação, colaborador, local, destino, casos, TOs e até 10 fotos */
+  nc(d) {
+    const au = S.auditorias.find(x => x.id === d.id), x = CHECK[au.area][d.i], det = au.det[d.i] || {};
+    if (!FOTOS.nc) FOTOS.nc = (det.fotos || []).slice();
+    const tos = (FOTOS._tos = FOTOS._tos || (det.tos || []).slice());
+    return { titulo: "Não conformidade", html: `<div class="bloco"><div class="q"><b>${esc(x.q)}</b><span class="grav ${x.grav}">${x.grav}</span></div><p class="ex">${esc(au.setor)} · ${esc(x.etapa)}</p>
+      <label class="campo">O que foi visto<textarea id="nObs" placeholder="Descreva rapidamente">${esc(det.obs || "")}</textarea></label>
+      <label class="campo">Colaborador<select id="nCol">${op(COLABS.map(c => [c.nome, c.nome + " · " + c.cod]), det.colab, "Escolha (opcional)")}</select></label>
+      ${x.local ? `<label class="campo">Local<input id="nLoc" value="${esc(det.local || "")}" placeholder="Ex.: Doca 7, Rua B"></label>` : ""}
+      ${x.destino ? `<label class="campo">Destino<select id="nDes">${op(DESTINOS, det.destino, "Escolha o destino")}</select></label>` : ""}
+      <label class="campo">Quantidade de casos<input id="nQtd" type="number" min="1" value="${det.qtd || 1}"></label>
+      ${x.to ? `<label class="campo">TOs com erro<input id="nTo" placeholder="Bipe ou digite a TO e toque em Enter"></label><div class="tos">${tos.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
+      <div class="campo" style="margin-bottom:4px">Fotos da evidência (até 10)</div>${fotosHtml("nc", FOTOS.nc, 10, x.foto ? "Foto 1" : "")}</div>
+      <div class="botoes flutua"><button class="btn sec" onclick="volta()">Cancelar</button><button class="btn" id="nOk">Salvar</button></div>`,
+      depois() {
+        const to = $("#nTo"); if (to) to.onkeydown = (e) => { if (e.key === "Enter" && to.value.trim()) { tos.push(to.value.trim().toUpperCase()); guarda(); render(); } };
+        const guarda = () => { FOTOS._form = { obs: $("#nObs").value, colab: $("#nCol").value, local: $("#nLoc") && $("#nLoc").value, destino: $("#nDes") && $("#nDes").value, qtd: $("#nQtd").value }; Object.assign(det, FOTOS._form); au.det[d.i] = det; };
+        window.guardaForm = guarda;
+        $("#nOk").onclick = () => { guarda(); det.fotos = FOTOS.nc.filter(Boolean); det.tos = tos; au.det[d.i] = det; volta(); toast("Não conformidade salva"); };
+      } };
+  },
+
+  resumo(d) {
+    const au = S.auditorias.find(x => x.id === d.id), itens = CHECK[au.area];
+    let c = 0, n = 0, a = 0, pc = 0, pt = 0;
+    itens.forEach((x, i) => { const r = au.resp[i]; if (r === "NA") { a++; return; } pt += PESO[x.grav]; if (r === "C") { c++; pc += PESO[x.grav]; } else if (r === "NC") n++; });
+    const nota = pt ? pc / pt : null;
+    const ncs = itens.map((x, i) => au.resp[i] === "NC" ? `<div class="linha"><div class="tx"><div>${esc(x.q)}</div><small>${x.grav} · ${esc((au.det[i] || {}).obs || "sem observação")}</small></div></div>` : "").join("");
+    return { titulo: "Auditoria finalizada", html: `<div class="bloco"><div class="grande" style="color:${nota == null ? "var(--tx)" : nota >= .9 ? "var(--ok)" : nota >= .75 ? "var(--at)" : "var(--nc)"}">${nota == null ? "—" : Math.round(nota * 100) + "%"}</div>
+      <div class="sub">conformidade ponderada pela gravidade (Crítico 3 · Maior 2 · Menor 1)</div></div>
+      <div class="num"><div><b style="color:var(--ok)">${c}</b><small>conformes</small></div><div><b style="color:var(--nc)">${n}</b><small>não conformes</small></div><div><b style="color:var(--na)">${a}</b><small>não auditados</small></div></div>
+      ${ncs ? `<div class="bloco"><h2>Não conformidades</h2>${ncs}</div>` : ""}
+      <p class="ex">${area(au.area).nome} · ${esc(au.setor)} · ${au.turno} · líder ${esc(au.lider)}. O registro vai para a planilha e aparece no portal na próxima atualização.</p>
+      <div class="botoes"><button class="btn" onclick="aba('inicio')">Voltar ao início</button></div>` };
+  },
+
+  /* Whole TO: acompanhamento de um carregamento inteiro */
+  wto() {
+    if (!FOTOS.wto) FOTOS.wto = [];
+    const f = FOTOS._w || {};
+    return { titulo: "Nova auditoria Whole TO", html: `<div class="bloco">
+      <label class="campo">Data e hora<input readonly value="${dmhm(new Date())}"></label>
+      <label class="campo">Auditor <b>*</b><select id="wAud">${op(AUDITORES.map(x => [x.id, x.nome]), S.auditor)}</select></label>
+      <label class="campo">Turno <b>*</b><select id="wTur">${op(TURNOS.map(t => t.id), turnoDa(new Date()))}</select></label>
+      <label class="campo">Colaborador <b>*</b><select id="wCol">${op(COLABS.map(c => [c.nome, c.nome + " · " + c.cod]), f.colab, "Busque o colaborador do carregamento")}</select></label>
+      <label class="campo">Destino <b>*</b><select id="wDes">${op(DESTINOS.concat(["Outro"]), f.destino, "Escolha o destino")}</select></label>
+      <label class="campo" id="wOutroL" ${f.destino === "Outro" ? "" : "hidden"}>Qual destino<input id="wOutro" value="${esc(f.outro || "")}"></label>
+      <label class="campo">Quantidade de erros <b>*</b><input id="wErr" type="number" min="0" value="${f.erros != null ? f.erros : 0}"></label>
+      <label class="campo">Observação<textarea id="wObs" placeholder="Opcional">${esc(f.obs || "")}</textarea></label>
+      <div class="campo" style="margin-bottom:4px">Fotos (até 3, opcionais)</div>${fotosHtml("wto", FOTOS.wto, 3, "Foto 1 (opcional)")}</div>
+      <div class="botoes flutua"><button class="btn sec" onclick="volta()">Cancelar</button><button class="btn" id="wOk">Salvar</button></div>`,
+      depois() {
+        const guarda = () => FOTOS._w = { colab: $("#wCol").value, destino: $("#wDes").value, outro: $("#wOutro").value, erros: $("#wErr").value, obs: $("#wObs").value };
+        $("#wDes").onchange = () => $("#wOutroL").hidden = $("#wDes").value !== "Outro";
+        window.guardaForm = guarda;
+        $("#wOk").onclick = () => { guarda(); const w = FOTOS._w;
+          if (!w.colab || !w.destino) return toast("Preencha colaborador e destino");
+          S.wtos.unshift({ id: "W" + S.seq++, quando: new Date(), colab: w.colab, destino: w.destino === "Outro" ? w.outro || "Outro" : w.destino, erros: +w.erros || 0, obs: w.obs, fotos: FOTOS.wto.filter(Boolean) });
+          aba("registros"); toast("Whole TO salva"); };
+      } };
+  },
+
+  /* Check de destinos: cada posição da esteira confere se a gaiola está no destino certo */
+  check(d) {
+    if (!d || !d.id) return { titulo: "Check de destinos", html: `<div class="bloco"><label class="campo">Esteira <b>*</b><select id="cEst">${op(Object.keys(ESTEIRAS), "", "Escolha a esteira")}</select></label><p class="ex">O app gera uma linha para cada posição da esteira, com o destino esperado.</p></div>
+      <div class="botoes flutua"><button class="btn sec" onclick="volta()">Cancelar</button><button class="btn" id="cOk">Gerar posições</button></div>`,
+      depois() { $("#cOk").onclick = () => { const e = $("#cEst").value; if (!e) return toast("Escolha a esteira");
+        const ck = { id: "C" + S.seq++, quando: new Date(), esteira: e, pos: Array.from({ length: ESTEIRAS[e] }, (_, i) => ({ pos: e.slice(-1) + "-" + String(i + 1).padStart(2, "0"), esperado: DESTINOS[i % DESTINOS.length], res: "", achado: "" })) };
+        S.checks.unshift(ck); S.pilha.pop(); vai("check", { id: ck.id }); }; } };
+    const ck = S.checks.find(x => x.id === d.id), feitas = ck.pos.filter(p => p.res).length;
+    return { titulo: "Check · " + ck.esteira, html: `<div class="bloco"><div class="barra"><i style="width:${feitas / ck.pos.length * 100}%"></i></div><small>${feitas} de ${ck.pos.length} posições conferidas</small></div>` +
+      ck.pos.map((p, i) => `<div class="item"><div class="pos"><b>${p.pos}</b><span>esperado <b>${p.esperado}</b></span></div><div class="cnc" style="grid-template-columns:1fr 1fr;margin-top:8px">
+        <button class="c${p.res === "Certo" ? " on" : ""}" onclick="posRes('${ck.id}',${i},'Certo')">Certo</button><button class="n${p.res === "Errado" ? " on" : ""}" onclick="posRes('${ck.id}',${i},'Errado')">Errado</button></div>
+        ${p.res === "Errado" ? `<label class="campo" style="margin:10px 0 0">Destino encontrado<select onchange="S.checks.find(x=>x.id==='${ck.id}').pos[${i}].achado=this.value">${op(DESTINOS.filter(x => x !== p.esperado), p.achado, "Escolha")}</select></label>` : ""}</div>`).join("") +
+      `<div class="botoes flutua"><button class="btn" ${feitas < ck.pos.length ? "disabled" : ""} onclick="aba('registros');toast('Check de destinos finalizado')">${feitas < ck.pos.length ? `Faltam ${ck.pos.length - feitas} posições` : "Finalizar check"}</button></div>` };
+  },
+
+  /* NC urgentes: lista por situação, registro com foto e conferência no local */
+  ncs() {
+    const grupos = [["Aberta", "Aguardando correção"], ["Não corrigida", "Não corrigidas"], ["Corrigida", "Corrigidas"]];
+    const linha = (n) => { const venc = n.status === "Aberta" && n.prazo < new Date();
+      return `<div class="linha" onclick="vai('ncVer',{id:'${n.id}'})"><div class="mini" style="background-image:url('${n.fotoA}')"></div><div class="tx"><div>${esc(n.desc)}</div><small>${area(n.area).nome} · ${esc(n.setor)} · ${dmhm(n.quando)}</small></div>
+        ${n.status === "Aberta" ? `<span class="chip ${venc ? "nc" : "at"}">${venc ? "vencida" : "até " + hm(n.prazo)}</span>` : n.status === "Corrigida" ? '<span class="chip ok">corrigida</span>' : '<span class="chip nc">não corrigida</span>'}</div>`; };
+    return { titulo: "NC urgentes", html: `<div class="botoes" style="margin-bottom:10px"><button class="btn" onclick="vai('ncNova')">+ Registrar NC urgente</button></div>` +
+      grupos.map(([s, t]) => { const l = S.ncs.filter(n => n.status === s); return l.length ? `<div class="etapa">${t} (${l.length})</div><div class="bloco">${l.map(linha).join("")}</div>` : ""; }).join("") };
+  },
+  ncNova() {
+    if (!FOTOS.ncA) FOTOS.ncA = [];
+    const f = FOTOS._n || {}, ar = area(f.area || "PRO"), prazo = fimTurno(new Date());
+    return { titulo: "Nova NC urgente", html: `<div class="bloco">
+      <label class="campo">Tipo de urgência <b>*</b><select id="uTipo">${op(TIPOS_NC, f.tipo, "Escolha")}</select></label>
+      <label class="campo">Área <b>*</b><select id="uArea">${op(AREAS.map(a => [a.id, a.nome]), ar.id)}</select></label>
+      <label class="campo">Setor <b>*</b><select id="uSet">${op(ar.setores, f.setor, "Escolha o setor")}</select></label>
+      <label class="campo">Local <b>*</b><input id="uLoc" value="${esc(f.local || "")}" placeholder="Ex.: Doca 7, Saída 3"></label>
+      <label class="campo">O que está errado <b>*</b><textarea id="uDesc">${esc(f.desc || "")}</textarea></label>
+      <label class="campo">Líder responsável <b>*</b><select id="uLid">${op(LIDERES, f.lider, "Escolha")}</select></label>
+      <div class="campo" style="margin-bottom:4px">Foto do problema <b>*</b></div>${fotosHtml("ncA", FOTOS.ncA, 1, "Foto antes")}
+      <label class="campo">Prazo<input readonly value="${dmhm(prazo)} (fim do turno ${turnoDa(new Date())})"></label>
+      <p class="ex">Ao salvar, o líder e o supervisor do setor são marcados no grupo do chat com a foto.</p></div>
+      <div class="botoes flutua"><button class="btn sec" onclick="volta()">Cancelar</button><button class="btn" id="uOk">Salvar</button></div>`,
+      depois() {
+        const guarda = () => FOTOS._n = { tipo: $("#uTipo").value, area: $("#uArea").value, setor: $("#uSet").value, local: $("#uLoc").value, desc: $("#uDesc").value, lider: $("#uLid").value };
+        $("#uArea").onchange = () => { guarda(); FOTOS._n.setor = ""; render(); };
+        window.guardaForm = guarda;
+        $("#uOk").onclick = () => { guarda(); const n = FOTOS._n;
+          if (!n.tipo || !n.setor || !n.local || !n.desc || !n.lider) return toast("Preencha os campos com *");
+          if (!FOTOS.ncA[0]) return toast("A foto do problema é obrigatória");
+          S.ncs.unshift({ id: "NC" + S.seq++, quando: new Date(), area: n.area, setor: n.setor, local: n.local, tipo: n.tipo, desc: n.desc, lider: n.lider, fotoA: FOTOS.ncA[0], status: "Aberta", prazo });
+          aba("ncs"); toast("NC enviada ao grupo do chat (simulado)"); };
+      } };
+  },
+  ncVer(d) {
+    const n = S.ncs.find(x => x.id === d.id), aberta = n.status === "Aberta";
+    if (!FOTOS.ncD) FOTOS.ncD = [];
+    return { titulo: "NC urgente", html: `<div class="bloco"><div style="height:180px;border-radius:10px;background:url('${n.fotoA}') center/cover;margin-bottom:10px"></div>
+      <b>${esc(n.desc)}</b><p class="ex">${esc(n.tipo)} · ${area(n.area).nome} · ${esc(n.setor)} · ${esc(n.local)}<br>Registrada ${dmhm(n.quando)} · líder ${esc(n.lider)} · prazo ${dmhm(n.prazo)}</p></div>` +
+      (aberta ? `<div class="bloco"><h2>Conferência no local</h2>
+        <label class="campo">Situação <b>*</b><select id="vSt">${op(["Corrigida", "Não corrigida"], (FOTOS._v || {}).st, "Escolha")}</select></label>
+        <div class="campo" style="margin-bottom:4px">Foto depois (obrigatória se corrigida)</div>${fotosHtml("ncD", FOTOS.ncD, 1, "Foto depois")}
+        <label class="campo">Observação<textarea id="vObs">${esc((FOTOS._v || {}).obs || "")}</textarea></label></div>
+        <div class="botoes flutua"><button class="btn sec" onclick="volta()">Voltar</button><button class="btn" id="vOk">Salvar conferência</button></div>`
+      : `<div class="bloco"><h2>Conferência</h2><span class="chip ${n.status === "Corrigida" ? "ok" : "nc"}">${n.status}</span> <small>em ${dmhm(n.conf)}</small>${n.obs ? `<p class="ex" style="margin-top:8px">${esc(n.obs)}</p>` : ""}
+        ${n.fotoD ? `<div style="height:160px;border-radius:10px;background:url('${n.fotoD}') center/cover;margin-top:10px"></div>` : ""}</div>`),
+      depois() { if (!aberta) return; window.guardaForm = () => FOTOS._v = { st: $("#vSt").value, obs: $("#vObs").value }; $("#vOk").onclick = () => { const s = $("#vSt").value;
+        if (!s) return toast("Escolha a situação");
+        if (s === "Corrigida" && !FOTOS.ncD[0]) return toast("Tire a foto depois da correção");
+        Object.assign(n, { status: s, conf: new Date(), fotoD: FOTOS.ncD[0], obs: $("#vObs").value }); aba("ncs"); toast("Conferência salva"); }; } };
+  },
+
+  registros() {
+    const au = S.auditorias.map(a => { const itens = CHECK[a.area], n = Object.values(a.resp).filter(r => r === "NC").length;
+      return `<div class="linha" onclick="vai('${a.fim ? "resumo" : "checklist"}',{id:'${a.id}'})"><div class="mini" style="display:flex;align-items:center;justify-content:center">${IC[a.area].replace('viewBox', 'width="30" height="30" viewBox')}</div><div class="tx"><div>${area(a.area).nome} · ${esc(a.setor)}</div><small>${dmhm(a.quando)} · ${a.turno} · ${Object.keys(a.resp).length}/${itens.length} itens</small></div>${a.fim ? (n ? `<span class="chip nc">${n} NC</span>` : '<span class="chip ok">conforme</span>') : '<span class="chip at">em andamento</span>'}</div>`; }).join("");
+    const wt = S.wtos.map(w => `<div class="linha"><div class="mini" style="${w.fotos[0] ? `background-image:url('${w.fotos[0]}')` : ""}"></div><div class="tx"><div>${esc(w.colab)} · ${esc(w.destino)}</div><small>${dmhm(w.quando)} · ${w.fotos.length} foto${w.fotos.length === 1 ? "" : "s"}${w.obs ? " · " + esc(w.obs) : ""}</small></div><span class="chip ${w.erros ? "nc" : "ok"}">${w.erros ? w.erros + " erro" + (w.erros > 1 ? "s" : "") : "sem erro"}</span></div>`).join("");
+    const ck = S.checks.map(c => { const e = c.pos.filter(p => p.res === "Errado").length; return `<div class="linha" onclick="vai('check',{id:'${c.id}'})"><div class="tx"><div>Check de destinos · ${c.esteira}</div><small>${dmhm(c.quando)} · ${c.pos.filter(p => p.res).length}/${c.pos.length} posições</small></div><span class="chip ${e ? "nc" : "ok"}">${e ? e + " errada" + (e > 1 ? "s" : "") : "ok"}</span></div>`; }).join("");
+    return { titulo: "Meus registros", html: `<div class="etapa">Auditorias de processo</div><div class="bloco">${au || '<div class="vazio">Nenhuma ainda</div>'}</div>
+      <div class="etapa">Whole TO</div><div class="bloco">${wt || '<div class="vazio">Nenhuma ainda</div>'}</div>
+      ${ck ? `<div class="etapa">Check de destinos</div><div class="bloco">${ck}</div>` : ""}` };
+  },
+
+  sobre() {
+    return { titulo: "Sobre", html: `<div class="bloco"><h2>Aplicativo de auditoria</h2><p class="ex">Feito no AppSheet, roda nos coletores de dados dos auditores e grava numa planilha do Google. O portal lê essa planilha e monta os indicadores.</p>
+      <p class="ex"><b>Auditoria de processo:</b> checklist por setor com C / NC / NA. A não conformidade pede o que o item precisa (TO, destino, local) e aceita até 10 fotos.</p>
+      <p class="ex"><b>Whole TO:</b> acompanhamento de um carregamento inteiro, com colaborador, destino, erros e até 3 fotos.</p>
+      <p class="ex"><b>Check de destinos:</b> confere, posição por posição, se cada gaiola da esteira está no destino certo.</p>
+      <p class="ex"><b>NC urgente:</b> problema que precisa ser corrigido ainda no turno. Vai para o grupo do chat com a foto, tem prazo até o fim do turno e é conferida no local.</p>
+      <p class="ex">Esta é uma prévia com dados fictícios: nomes, destinos e itens do checklist são exemplos.</p></div>` };
+  }
+};
+
+/* ---------- ações ---------- */
+function responde(id, i, r) {
+  const au = S.auditorias.find(x => x.id === id); au.resp[i] = r;
+  if (r !== "NC") delete au.det[i];
+  render(); if (r === "NC" && !(au.det[i] && au.det[i].obs)) vai("nc", { id, i });
+}
+function finaliza(id) { const au = S.auditorias.find(x => x.id === id); au.fim = true; S.pilha = [{ tela: "resumo", dados: { id } }]; render(); toast("Auditoria enviada"); }
+function posRes(id, i, r) { const p = S.checks.find(x => x.id === id).pos[i]; p.res = r; if (r === "Certo") p.achado = ""; render(); }
+
+const q = new URLSearchParams(location.search).get("t");
+if (q && TELAS[q]) S.aba = q;
+render();
+</script>
+</body>
+</html>

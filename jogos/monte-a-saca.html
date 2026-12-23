@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script src="placar-local.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monte a saca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ecebe6,#131416);--ink:light-dark(#1b1c1e,#f1efe9);--panel:light-dark(#fff,#1e2023);--line:light-dark(#d3d0c7,#34373b);--mute:light-dark(#5d5f63,#a7a9ad);--yel:#12a594;--okb:light-dark(#dff3e6,#10301d);--ok:light-dark(#137a3f,#5fd690);--badb:light-dark(#fde4e0,#3a1613);--bad:light-dark(#c22d21,#ff8a7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.big{font-family:"Barlow Condensed",Barlow,sans-serif}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+header{background:var(--yel);color:#1c1d1f;padding-top:14px}
+header::after{content:"";display:block;height:10px;margin:14px calc(-1*max(4vw,16px)) 0;background:repeating-linear-gradient(135deg,#1c1d1f 0 14px,var(--yel) 14px 28px)}
+header .in{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 28px}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin:0;font-weight:800}
+.sub{margin:2px 0 0;font-weight:600}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px;font-weight:600}
+.who[hidden]{display:none}
+.mbar{display:none}
+.who button{min-height:36px;border:2px solid #1c1d1f;background:transparent;border-radius:8px;padding:2px 12px;font-size:17px;font-weight:800}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px}
+.stats div{display:flex;flex-direction:column}
+.stats small{font-size:13px;font-weight:600}
+.stats b{font:800 28px/1 "Barlow Condensed",sans-serif}
+
+.game{position:relative;background:linear-gradient(#2b2d31,#1b1c1f);color:#f1efe9;min-height:580px}
+.tbar{height:6px;background:#34373b}
+.tbar i{display:block;height:100%;width:0;background:var(--yel)}
+.stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px 4vw;padding-top:18px;padding-bottom:20px}
+.scene{position:relative;height:clamp(210px,28vw,270px);border-bottom:4px solid var(--yel)}
+.belt{position:absolute;left:-8%;right:-8%;bottom:34px;height:28px;border-top:5px solid #686c73;background:repeating-linear-gradient(90deg,#43464c 0 22px,#2a2c30 22px 26px);animation:roll 1s linear infinite}
+.belt::after{content:"";position:absolute;left:10%;right:10%;top:23px;height:34px;background:repeating-linear-gradient(90deg,transparent 0 12%,#3a3d42 12% 14%)}
+@keyframes roll{to{background-position:26px 0}}
+.lbl0{position:absolute;left:0;top:0;font:600 13px Barlow,sans-serif;color:#a7a9ad}
+
+.pkg{position:absolute;left:50%;bottom:67px;transform:translateX(-50%);border-radius:5px;background:linear-gradient(165deg,#dcab70,#b67e47);box-shadow:inset -14px -10px 0 rgba(70,40,10,.18),inset 0 3px 0 rgba(255,240,210,.35),0 9px 0 -3px rgba(0,0,0,.45);transition:transform .45s ease-in,opacity .45s ease-in}
+.pkg.tP{height:32%;aspect-ratio:4/3}.pkg.tM{height:44%;aspect-ratio:4/3}.pkg.tG{height:58%;aspect-ratio:16/9}
+.pkg.new{animation:enter .5s ease-out}
+@keyframes enter{from{transform:translateX(-230%)}to{transform:translateX(-50%)}}
+.pkg.go-in{transform:translate(160%,-50px) scale(.3);opacity:0}
+.pkg.go-out{transform:translate(-50%,70px) rotate(-7deg);opacity:0}
+.tape{position:absolute;top:0;bottom:0;left:43%;width:15%;background:rgba(250,232,190,.5)}
+.mini{position:absolute;right:9%;bottom:13%;width:40%;height:44%;border-radius:2px;background:repeating-linear-gradient(90deg,#1c1d1f 0 2px,transparent 2px 4px,#1c1d1f 4px 5px,transparent 5px 8px) 12% 14%/76% 36% no-repeat,linear-gradient(#8d8d88,#8d8d88) 12% 72%/70% 9% no-repeat,linear-gradient(#8d8d88,#8d8d88) 12% 90%/42% 9% no-repeat,#fbfaf6}
+.stk{position:absolute;left:6%;top:14%;padding:1px 5px;border-radius:3px;font:800 13px/1.15 "Barlow Condensed",sans-serif;color:#fff;transform:rotate(-5deg);white-space:nowrap}
+.stk.fr{background:#d63a2f}.stk.lq{background:#2f6fd6}
+.pkg.rasg{clip-path:polygon(0 0,62% 0,68% 9%,74% 2%,80% 14%,88% 6%,92% 19%,100% 22%,100% 100%,0 100%)}
+.tear{position:absolute;left:58%;top:0;width:42%;height:30%;background:linear-gradient(200deg,#3a2414,#6b4423 70%,transparent 71%)}
+.tear::after{content:"";position:absolute;left:8%;top:40%;width:70%;height:3px;background:#e9d3a8;transform:rotate(14deg)}
+.wet{position:absolute;left:8%;top:30%;width:52%;height:62%;border-radius:46% 54% 40% 60%/55% 45% 58% 42%;background:radial-gradient(circle at 40% 40%,rgba(70,40,15,.55),rgba(70,40,15,.25) 60%,transparent 72%)}
+
+.read{margin-top:14px;background:#f8f7f2;color:#1c1d1f;border-radius:8px;padding:12px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;box-shadow:0 6px 0 -2px rgba(0,0,0,.35)}
+.read div{display:flex;flex-direction:column}
+.read small{font-size:13px;color:#5d5f63;font-weight:600}
+.read b{font:800 24px/1.1 "Barlow Condensed",sans-serif}
+.read .wide{grid-column:1/-1}
+.read .wide b{font-size:30px}
+.read .no{color:#c22d21}
+
+.sackcol{display:flex;flex-direction:column;align-items:center}
+#sack{width:min(100%,250px);height:auto;display:block}
+#sack .closedG{display:none}#sack.closed .closedG{display:inline}#sack.closed .openG{display:none}
+#seal,#stamp{transform-box:fill-box;transform-origin:center}
+#sack.closed #seal{animation:swing .7s ease-out}
+#sack.closed #stamp{animation:stamp .35s .35s both}
+@keyframes swing{from{transform:translateY(-30px) rotate(-25deg);opacity:0}}
+@keyframes stamp{from{transform:scale(1.9);opacity:0}}
+.tag{width:min(100%,280px);margin-top:6px;background:#f8f7f2;color:#1c1d1f;border-radius:8px;padding:10px 14px;box-shadow:0 6px 0 -2px rgba(0,0,0,.35)}
+.tag small{font-size:13px;color:#5d5f63;font-weight:600}
+.tag b{display:block;font:800 26px/1.1 "Barlow Condensed",sans-serif}
+.tag.closed{background:var(--yel)}
+.meter{height:12px;border-radius:6px;background:#dedad0;margin:8px 0 4px;overflow:hidden}
+.meter i{display:block;height:100%;background:#2f6fd6;transition:width .4s}
+.meter.full i{background:#c22d21}
+
+.ctrl{background:var(--bg);padding-top:16px;padding-bottom:18px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.acts button{min-height:64px;border:2px solid var(--line);background:var(--panel);border-radius:10px;font-size:22px;font-weight:800;display:flex;align-items:center;gap:10px;padding:8px 14px;text-align:left;line-height:1.05}
+.acts button kbd{font:700 14px Barlow,sans-serif;border:1.5px solid currentColor;border-radius:5px;padding:1px 6px;opacity:.7}
+.acts button:hover:not(:disabled){border-color:var(--ink)}
+.acts #a-na{background:var(--yel);border-color:var(--yel);color:#1c1d1f}
+.acts button:disabled{cursor:default;opacity:.45}
+.acts button.right{opacity:1;border-color:var(--ok);box-shadow:0 0 0 3px var(--ok);background:var(--okb);color:var(--ink)}
+.acts button.pick{opacity:1;border-color:var(--bad);box-shadow:0 0 0 3px var(--bad);background:var(--badb);color:var(--ink)}
+#fb{margin-top:12px;min-height:92px;border-radius:10px;padding:12px 16px;background:var(--panel);border:2px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+#fb.ok{background:var(--okb);border-color:transparent}
+#fb.bad{background:var(--badb);border-color:transparent}
+#fb .t{flex:1 1 320px}
+#fb h3{margin:0;font-size:26px;line-height:1.1}
+#fb.ok h3{color:var(--ok)}#fb.bad h3{color:var(--bad)}
+#fb p{margin:2px 0 0}
+.btn{min-height:48px;border:0;border-radius:10px;padding:8px 22px;background:#1c1d1f;color:#fff;font-size:22px;font-weight:800}
+.btn.y{background:var(--yel);color:#1c1d1f}
+
+.ov{position:absolute;inset:0;z-index:5;background:rgba(20,21,23,.88);display:none;overflow:auto;padding:24px 16px}
+.game[data-screen=login] #ovLogin,.game[data-screen=start] #ovStart,.game[data-screen=end] #ovEnd{display:block}
+.card{max-width:640px;margin:0 auto;background:#f8f7f2;color:#1c1d1f;border-radius:14px;padding:22px clamp(16px,4vw,32px)}
+.card h2{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 6px}
+.card p{margin:6px 0}
+form label{display:block;font-weight:700;margin-top:12px}
+form input{display:block;width:100%;font:16px Barlow,sans-serif;min-height:48px;padding:8px 12px;border:2px solid #1c1d1f;border-radius:10px;background:#fff;color:#1c1d1f;margin-top:4px}
+.err{color:#c22d21;font-weight:700;min-height:1.5em}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:16px 0 8px}
+.modes button{border:2px solid #1c1d1f;background:#fff;border-radius:12px;padding:14px 16px;text-align:left;min-height:44px}
+.modes button.y{background:var(--yel);border-color:var(--yel)}
+.modes b{display:block;font-size:28px;line-height:1}
+.modes span{font:600 15px Barlow,sans-serif}
+.note{font-size:14px;color:#5d5f63}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:14px 0}
+.res div{background:#fff;border-radius:10px;padding:8px 12px}
+.res small{font-size:13px;color:#5d5f63;font-weight:600}
+.res b{display:block;font:800 34px/1.05 "Barlow Condensed",sans-serif}
+.cats{display:grid;gap:8px;margin:10px 0 14px}
+.cat{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3.5em;align-items:center;gap:10px;font-weight:600}
+.cat .bar{height:14px;border-radius:7px;background:#e2ded3;overflow:hidden}
+.cat .bar i{display:block;height:100%;background:#137a3f}
+.cat .bar i.lo{background:#0b7a6e}
+.cat span:last-child{text-align:right}
+.rev{background:#d8f5f0;border-radius:10px;padding:10px 14px;margin:8px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chips span{background:var(--yel);border-radius:6px;padding:2px 8px;font-weight:700;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.saved{font-weight:700;margin:8px 0}
+
+.board{padding-top:30px;padding-bottom:34px;background:#1c1d1f;color:#f1efe9}
+.board h2,.rules h2{font-size:clamp(30px,4vw,40px);line-height:1.05;margin:0}
+.bhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
+.seg{display:inline-flex;border:2px solid #4a4d52;border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;border:0;background:transparent;color:#f1efe9;padding:4px 14px;font-size:18px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--yel);color:#1c1d1f}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.dbnote{color:#c9cbce;margin:8px 0 0;font-size:15px}
+.today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.today div{background:#26282c;border-radius:10px;padding:10px 14px}
+.today small{font-size:13px;color:#a7a9ad;font-weight:600}
+.today b{display:block;font:800 36px/1 "Barlow Condensed",sans-serif;color:var(--yel)}
+.bgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+.bgrid h3{font-size:24px;margin:0 0 8px}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rank li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:#26282c;border-radius:10px;padding:10px 14px}
+.rank .pos{font:800 30px/1 "Barlow Condensed",sans-serif;color:#7d8086}
+.rank li:nth-child(-n+3) .pos{color:var(--yel)}
+.rank li:first-child{background:#3d2414;box-shadow:inset 0 0 0 2px var(--yel)}
+.rank .nm{font-weight:700;overflow-wrap:anywhere}
+.rank .nm small{display:block;font-weight:400;color:#a7a9ad;font-size:13px}
+.rank .pt{font:800 30px/1 "Barlow Condensed",sans-serif;text-align:right}
+.rank .pt small{display:block;font:600 13px Barlow,sans-serif;color:#a7a9ad}
+.rank .acc{grid-column:2/-1;height:8px;border-radius:4px;background:#3a3d42;overflow:hidden}
+.rank .acc i{display:block;height:100%;background:#5fd690}
+.empty{background:#26282c;border-radius:10px;padding:16px;color:#c9cbce}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:#a7a9ad;font-weight:600;padding:6px 8px;border-bottom:1px solid #3a3d42}
+td{padding:7px 8px;border-bottom:1px solid #2e3034}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.acl{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:4px;font-size:15px;color:#c9cbce}
+
+.rules{padding-top:28px;padding-bottom:40px}
+.rules>.in>p{margin:4px 0 16px;color:var(--mute)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;counter-reset:s}
+.steps li{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:14px;counter-increment:s}
+.steps li::before{content:counter(s);font:800 34px/1 "Barlow Condensed",sans-serif;color:var(--mute)}
+.steps q{display:block;quotes:none;font-weight:700;margin-top:4px}
+.steps b{display:inline-block;margin-top:8px;font:800 20px/1.1 "Barlow Condensed",sans-serif;background:var(--yel);color:#1c1d1f;padding:3px 8px;border-radius:6px}
+.steps span{display:block;margin-top:6px;color:var(--mute)}
+.sample{font-size:14px;color:var(--mute);margin-top:14px}
+
+@media(max-width:760px){.bgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+header{padding-top:10px}header::after{height:6px;margin-top:10px}h1{font-size:30px}.sub{display:none}.stats{gap:2px 14px}.stats b{font-size:22px}
+.game[data-screen=play]{min-height:0}
+.stage{grid-template-columns:minmax(0,1fr);gap:8px;padding-top:8px;padding-bottom:10px}
+.scene{height:138px;border-bottom-width:3px}.belt{bottom:12px;height:22px;border-top-width:4px}.belt::after{top:17px;height:14px}.pkg{bottom:38px}
+.read{margin-top:8px;padding:8px 10px;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 10px}.read b{font-size:17px}.read .wide b{font-size:22px}
+.sackcol{flex-direction:row;align-items:center;gap:10px}#sack{width:64px;flex:none}.tag{flex:1;margin:0;padding:6px 10px}.tag b{font-size:20px}.meter{height:8px;margin:4px 0 2px}
+body[data-screen=play] .ctrl{position:sticky;bottom:0;z-index:6;padding-top:8px;padding-bottom:8px;box-shadow:0 -6px 16px rgba(0,0,0,.25)}
+.acts{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.acts button{grid-column:span 2;font-size:17px;min-height:48px;padding:6px 8px;justify-content:center;text-align:center}.acts button kbd{display:none}.acts #a-fechar,.acts #a-na{grid-column:span 3}
+#fb{margin-top:6px;min-height:0;padding:8px 12px;gap:6px 12px}#fb:not(.ok):not(.bad){display:none}#fb h3{font-size:19px}#fb p{font-size:14px;line-height:1.35}#fb .t{flex-basis:200px}#fb .btn{min-height:44px;font-size:18px;padding:6px 16px}
+
+.lbl0{display:none}
+body[data-screen=play] header,body[data-screen=play] .board,body[data-screen=play] .rules{display:none}
+body[data-screen=play] .game{min-height:100vh;min-height:100dvh;padding-bottom:180px}
+body[data-screen=play] .mbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--yel);color:#1c1d1f;padding-top:6px;padding-bottom:6px;font:800 19px/1.1 "Barlow Condensed",sans-serif}
+.mbar button{min-height:40px;border:2px solid #1c1d1f;background:transparent;color:#1c1d1f;border-radius:8px;padding:2px 14px;font-size:17px;font-weight:800}
+.scene{height:clamp(120px,22vh,170px)}
+.read{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.read b{font-size:21px}.read .wide b{font-size:27px}
+.tag b{font-size:22px}
+body[data-screen=play] .ctrl{position:fixed;left:0;right:0;bottom:0;padding-top:10px;padding-bottom:12px;box-shadow:0 -6px 16px rgba(0,0,0,.3)}
+.acts button{min-height:56px;font-size:19px}
+body[data-screen=play] .ctrl.answered .acts{display:none}
+.ctrl.answered #fb{margin-top:0}
+#fb .t{flex-basis:100%}#fb .btn{width:100%;min-height:52px;font-size:20px}#fb h3{font-size:21px}#fb p{font-size:15px}
+.today b{font-size:28px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #3a3d42}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:#a7a9ad}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.belt,.pkg.new,#sack.closed #seal,#sack.closed #stamp{animation:none}.pkg,.meter i{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+  <div class="in">
+    <div>
+      <h1>Monte a saca</h1>
+      <p class="sub">Treino de expedição: o que entra na saca e o que fica fora</p>
+      <div class="who" id="who" hidden><span id="whoTxt"></span><button id="bTroca">Trocar jogador</button></div>
+    </div>
+    <div class="stats">
+      <div><small>Pacote</small><b id="sCnt">0/20</b></div>
+      <div><small>Pontos</small><b id="sPts">0</b></div>
+      <div><small>Acertos</small><b id="sAcc">0</b></div>
+      <div><small>Sequência</small><b id="sSeq">0</b></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="game" id="game" data-screen="login">
+  <div class="mbar band" id="mbar"><span id="mInfo"></span><button id="bSair">Sair</button></div>
+  <div class="tbar" id="tbarWrap"><i id="tbar"></i></div>
+  <div class="band"><div class="in stage">
+    <div>
+      <div class="scene">
+        <span class="lbl0" id="lbl0">Esteira</span>
+        <div class="belt"></div>
+        <div id="pkgwrap"></div>
+      </div>
+      <div class="read" id="read"></div>
+    </div>
+    <div class="sackcol">
+      <svg id="sack" viewBox="0 0 200 250" role="img" aria-label="Saca">
+        <defs>
+          <pattern id="weave" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 3h6M3 0v6" stroke="#d6cfbf" stroke-width="1"/></pattern>
+          <clipPath id="body"><path d="M38 62 Q22 150 34 228 Q100 246 166 228 Q178 150 162 62 Z"/></clipPath>
+        </defs>
+        <ellipse cx="100" cy="236" rx="80" ry="10" fill="rgba(0,0,0,.45)"/>
+        <path d="M38 62 Q22 150 34 228 Q100 246 166 228 Q178 150 162 62 Z" fill="#f3efe6"/>
+        <path d="M38 62 Q22 150 34 228 Q100 246 166 228 Q178 150 162 62 Z" fill="url(#weave)"/>
+        <g clip-path="url(#body)">
+          <rect id="fill" x="0" y="232" width="200" height="0" fill="#b67e47" opacity=".5"/>
+          <rect x="0" y="118" width="200" height="14" fill="#2f6fd6"/>
+          <path d="M128 60 Q152 150 140 250 L200 250 L200 60Z" fill="rgba(40,30,20,.13)"/>
+          <path d="M40 60 Q34 150 46 240 L30 250 L0 250 L0 60Z" fill="rgba(255,255,255,.35)"/>
+        </g>
+        <g class="openG">
+          <path d="M34 62 Q60 38 100 44 Q140 38 166 62 Q134 74 100 72 Q66 74 34 62Z" fill="#e2dccb"/>
+          <ellipse cx="100" cy="61" rx="56" ry="8" fill="#241f1b"/>
+        </g>
+        <g class="closedG">
+          <path d="M36 66 Q70 54 90 34 L110 34 Q130 54 164 66 Q100 76 36 66Z" fill="#e2dccb"/>
+          <path d="M60 62 Q80 50 94 36M140 62 Q120 50 106 36M100 70 L100 36" stroke="#cfc7b4" stroke-width="2" fill="none"/>
+          <path d="M92 34 Q84 16 95 10 Q100 20 105 10 Q116 16 108 34Z" fill="#ece6d6"/>
+          <rect x="87" y="29" width="26" height="9" rx="2" fill="#2f6fd6"/>
+          <g id="seal">
+            <path d="M106 36 Q122 54 136 74" stroke="#1c1d1f" stroke-width="2" fill="none"/>
+            <rect x="112" y="72" width="76" height="36" rx="6" fill="#12a594" stroke="#1c1d1f" stroke-width="2"/>
+            <text x="150" y="87" text-anchor="middle" font-size="11" font-weight="700" fill="#1c1d1f" font-family="Barlow, sans-serif">LACRE</text>
+            <text id="sealNum" x="150" y="102" text-anchor="middle" font-size="14" font-weight="800" fill="#1c1d1f" font-family="Barlow Condensed, sans-serif">000000</text>
+          </g>
+          <g transform="rotate(-12 100 168)"><g id="stamp">
+            <rect x="42" y="150" width="116" height="36" rx="4" fill="rgba(255,255,255,.6)" stroke="#c22d21" stroke-width="4"/>
+            <text x="100" y="177" text-anchor="middle" font-size="25" font-weight="800" fill="#c22d21" font-family="Barlow Condensed, sans-serif">LACRADA</text>
+          </g></g>
+        </g>
+      </svg>
+      <div class="tag" id="tag">
+        <small id="tSack">Saca 1</small>
+        <b id="tDest">—</b>
+        <div class="meter" id="meter"><i id="meterI"></i></div>
+        <small id="tKg">0 kg</small>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="ov" id="ovLogin">
+    <div class="card">
+      <h2>Quem vai jogar?</h2>
+      <p>Escolha um apelido. O ranking fica guardado só neste navegador.</p>
+      <form id="fLogin" novalidate>
+        <label for="fNome">Apelido</label>
+        <input id="fNome" name="nome" autocomplete="off" maxlength="40" required>
+        <input id="fMat" type="hidden">
+        <p class="err" id="lErr" role="alert"></p>
+        <button class="btn y" type="submit">Entrar</button>
+      </form>
+      <p class="note">Versão de demonstração: nada é enviado para a internet. Os jogadores já listados são inventados.</p>
+    </div>
+  </div>
+  <div class="ov" id="ovStart">
+    <div class="card">
+      <h2 id="hello">Para onde vai este pacote?</h2>
+      <p>Os pacotes chegam pela esteira. Leia a etiqueta, olhe a embalagem e confira a saca. Depois escolha uma das cinco ações. São 20 pacotes por rodada.</p>
+      <div class="modes">
+        <button id="mTreino" class="y"><b>Treino</b><span>Sem tempo. Cada resposta vem com a explicação.</span></button>
+        <button id="mDesafio"><b>Desafio</b><span>Contra o relógio. Vale para o ranking principal.</span></button>
+      </div>
+      <p class="note" id="dbStart"></p>
+      <p class="note">No computador: teclas 1 a 5 para as ações, Enter para o próximo pacote.</p>
+    </div>
+  </div>
+  <div class="ov" id="ovEnd"><div class="card" id="endCard"></div></div>
+</section>
+
+<section class="band ctrl" id="ctrlBand"><div class="in">
+  <div class="acts" id="acts">
+    <button id="a-trat" data-a="trat"><kbd>1</kbd>Tratativa</button>
+    <button id="a-scut" data-a="scut"><kbd>2</kbd>Scuttle</button>
+    <button id="a-rota" data-a="rota"><kbd>3</kbd>Outra rota</button>
+    <button id="a-fechar" data-a="fechar"><kbd>4</kbd>Fechar e lacrar</button>
+    <button id="a-na" data-a="na"><kbd>5</kbd>Na saca</button>
+  </div>
+  <div id="fb"></div>
+</div></section>
+
+<section class="band board" id="ranking"><div class="in">
+  <div class="bhead">
+    <div>
+      <h2>Ranking dos jogadores</h2>
+      <p class="dbnote" id="dbNote">Abrindo o ranking…</p>
+    </div>
+    <div class="filters">
+      <div class="seg" role="group" aria-label="Modo"><button id="fDes" aria-pressed="true">Desafio</button><button id="fTre" aria-pressed="false">Treino</button></div>
+      <div class="seg" role="group" aria-label="Período"><button id="pHoje" aria-pressed="false">Hoje</button><button id="p7" aria-pressed="false">7 dias</button><button id="pTudo" aria-pressed="true">Tudo</button></div>
+    </div>
+  </div>
+  <div class="today">
+    <div><small>Jogadores hoje</small><b id="tJog">0</b></div>
+    <div><small>Partidas hoje</small><b id="tPar">0</b></div>
+    <div><small>Entradas hoje</small><b id="tAce">0</b></div>
+  </div>
+  <div class="bgrid">
+    <div>
+      <h3>Melhor pontuação por jogador</h3>
+      <ol class="rank" id="rank"></ol>
+    </div>
+    <div>
+      <h3>Últimas partidas</h3>
+      <div class="scroll"><table class="stack" id="last"><thead><tr><th>Quando</th><th>Jogador</th><th>Modo</th><th>Pontos</th><th>Acerto</th></tr></thead><tbody></tbody></table></div>
+      <h3 style="margin-top:20px">Últimas entradas</h3>
+      <ul class="acl" id="acl"></ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band rules"><div class="in">
+  <h2>Ordem de conferência</h2>
+  <p>Faça as perguntas nesta ordem. A primeira que der "sim" decide para onde o pacote vai.</p>
+  <ol class="steps" id="steps"></ol>
+  <p class="sample">Limites e destinos são exemplos: mude no começo do código para as regras da sua operação.</p>
+</div></section>
+<p style="text-align:center;margin:0;padding:14px"><a href="../index.html" style="color:inherit;font-weight:700">← Ver os outros projetos</a></p>
+</main>
+
+<script>
+{
+/* ===== REGRAS DA OPERAÇÃO — ajuste aqui ===== */
+const R={limiteSacaKg:20,pesoMaxPacoteKg:5,tamSaca:['P','M'],total:20};
+const DEST=['Base Norte','Base Sul','Base Leste','Base Oeste','Base Centro'];
+const RULES=[
+  ['trat','Embalagem rasgada, molhada ou sem etiqueta?','Tratativa','Não segue viagem. Vai para a área de tratativa.'],
+  ['esp','É frágil ou líquido?','Scuttle','Não vai na saca, para não quebrar nem vazar. Vai na scuttle.'],
+  ['vol',`Tamanho G ou mais de ${R.pesoMaxPacoteKg} kg?`,'Scuttle','Volumoso não vai em saca. Vai na scuttle.'],
+  ['rota','O destino da etiqueta é diferente do da saca?','Outra rota','Separe para a saca do destino certo.'],
+  ['fechar',`Com este pacote a saca passa de ${R.limiteSacaKg} kg?`,'Fechar e lacrar','Feche, lacre e registre o número do lacre. O pacote abre a próxima saca.'],
+  ['na','Passou em tudo?','Na saca','Pode colocar na saca.']
+];
+/* ============================================ */
+
+const NOME={trat:'Avaria / sem etiqueta',esp:'Frágil / líquido',vol:'Volumosos',rota:'Destino errado',fechar:'Saca cheia',na:'Vai na saca'};
+const ACT=c=>c==='esp'||c==='vol'?'scut':c;
+const TAM={P:'P (pequeno)',M:'M (médio)',G:'G (grande)'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const r1=n=>Math.round(n*10)/10;
+const kg=n=>r1(n).toFixed(1).replace('.',',')+' kg';
+const lbl=c=>c==='scut'?'Scuttle':(RULES.find(r=>r[0]===c)||[0,0,c])[2];
+const dia=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const quando=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const hot=window.claude?.hot;
+let S={screen:'login'},timer=null,tEnd=0,tTot=0,adv=null,lastCod=null,best={};
+let db=null,conta=null,dbState='wait',partidas=[],acessos=[];
+const B={modo:'desafio',per:'tudo'};
+try{best=JSON.parse(localStorage.getItem('saca-best')||'{}')||{}}catch(e){}
+
+$('steps').innerHTML=RULES.map(r=>`<li><q>${r[1]}</q><b>${r[2]}</b><span>${r[3]}</span></li>`).join('');
+
+const newSaca=(n,dest)=>({n,dest:dest||pick(DEST),peso:0,itens:0});
+
+function gen(){
+  const s=S.saca,r=Math.random(),others=DEST.filter(d=>d!==s.dest);
+  const p={cod:'PCT'+Math.floor(rnd(1e9,1e10)),dest:s.dest,peso:r1(rnd(.8,5)),tam:pick(R.tamSaca),est:'íntegra',etq:true,tipo:'comum'};
+  if(r<.15){
+    const k=Math.random();
+    if(k<.35)p.etq=false;else if(k<.55){p.tipo='líquido';p.est='molhada'}else p.est=pick(['rasgada','molhada']);
+    if(p.tipo==='comum'&&Math.random()<.5)p.dest=pick(others);
+  }else if(r<.29){
+    p.tipo=pick(['frágil','líquido']);
+  }else if(r<.41){
+    if(Math.random()<.5){p.tam='G';p.peso=r1(rnd(2,11))}else p.peso=r1(rnd(R.pesoMaxPacoteKg+.3,9.5));
+  }else if(r<.58)p.dest=pick(others);
+  return p;
+}
+function classify(p,s){
+  if(!p.etq||p.est!=='íntegra')return'trat';
+  if(p.tipo!=='comum')return'esp';
+  if(!R.tamSaca.includes(p.tam)||p.peso>R.pesoMaxPacoteKg)return'vol';
+  if(p.dest!==s.dest)return'rota';
+  if(r1(s.peso+p.peso)>R.limiteSacaKg)return'fechar';
+  return'na';
+}
+function explain(c,p,s,lac){
+  if(c==='trat'){
+    if(!p.etq)return'Sem etiqueta não dá para saber o destino. Vai para a tratativa.';
+    if(p.tipo==='líquido'&&p.est==='molhada')return'Líquido vazando: a embalagem está molhada. Vai para a tratativa, não segue viagem.';
+    return`A embalagem está ${p.est}. Pacote assim não segue: vai para a tratativa.`;
+  }
+  if(c==='esp')return p.tipo==='frágil'?'Pacote frágil: o peso dos outros pacotes na saca pode quebrar o conteúdo. Vai na scuttle.':'Pacote com líquido: na saca ele pode ser amassado e vazar em tudo. Vai na scuttle.';
+  if(c==='vol')return p.tam==='G'?'Tamanho G é volumoso e não vai em saca. Vai na scuttle.':`Este pacote pesa ${kg(p.peso)}, acima de ${R.pesoMaxPacoteKg} kg: é volumoso. Vai na scuttle.`;
+  if(c==='rota')return`A etiqueta diz ${p.dest}, mas esta saca é ${s.dest}. Separe para a saca do destino certo.`;
+  if(c==='fechar')return`A saca está com ${kg(s.peso)}. Com mais ${kg(p.peso)} passaria de ${R.limiteSacaKg} kg. Saca ${s.n} fechada com o lacre ${lac}; o pacote abre a saca ${s.n+1}.`;
+  return`Destino ${p.dest}, ${kg(p.peso)}, tamanho ${p.tam}, embalagem íntegra, sem aviso de frágil ou líquido, e ainda cabe na saca. Vai na saca.`;
+}
+
+function start(mode){
+  clearTimeout(adv);stopTimer();
+  const s=newSaca(1);s.peso=r1(rnd(6,13));s.itens=Math.floor(rnd(3,7));
+  S={screen:'play',op:S.op,mode,gid:Date.now()+'-'+Math.floor(Math.random()*1e6),i:0,pts:0,hits:0,seq:0,maxSeq:0,lacres:[],log:[],saca:s,ans:null};
+  S.pkg=gen();render();startTimer();focusGame(true);
+}
+function focusGame(force){
+  if(!matchMedia('(max-width:640px)').matches)return;
+  const t=$('game').getBoundingClientRect().top;
+  if(force||t<-40||t>40)$('game').scrollIntoView({block:'start'});
+}
+function next(){
+  clearTimeout(adv);
+  if(S.screen!=='play'||!S.ans)return;
+  S.i++;
+  if(S.i>=R.total)return end();
+  S.pkg=gen();S.ans=null;render();startTimer();focusGame();
+}
+function answer(ch){
+  if(S.screen!=='play'||S.ans)return;
+  const left=S.mode==='desafio'?Math.max(0,(tEnd-Date.now())/1000):0;
+  stopTimer();
+  const p=S.pkg,s=S.saca,c=classify(p,s),hit=ch===ACT(c);
+  let gain=0,lac=null;
+  if(hit){S.seq++;S.maxSeq=Math.max(S.maxSeq,S.seq);gain=100+Math.min(S.seq-1,10)*10+Math.round(left*10);S.pts+=gain;S.hits++}else S.seq=0;
+  if(c==='fechar')lac='L'+String(Math.floor(rnd(0,1e6))).padStart(6,'0');
+  S.log.push([c,hit?1:0]);
+  S.ans={ch,c,hit,gain,msg:explain(c,p,s,lac)};
+  if(c==='na'){s.peso=r1(s.peso+p.peso);s.itens++}
+  if(c==='fechar'){
+    S.ans.lac={n:s.n,dest:s.dest,peso:s.peso,itens:s.itens,num:lac};
+    S.lacres.push({num:lac,n:s.n,dest:s.dest,peso:s.peso});
+    S.saca=newSaca(s.n+1,s.dest);S.saca.peso=p.peso;S.saca.itens=1;
+  }
+  render();
+  const wait=S.mode==='desafio'?(hit?1300:2600):(hit?(c==='fechar'?2600:1800):0);
+  if(wait)adv=setTimeout(next,wait);
+}
+function end(){
+  stopTimer();S.screen='end';S.newBest=false;
+  if(S.pts>(best[S.mode]||0)){best[S.mode]=S.pts;S.newBest=true;try{localStorage.setItem('saca-best',JSON.stringify(best))}catch(e){}}
+  S.saved='saving';render();saveGame();
+}
+function startTimer(){
+  stopTimer();
+  if(S.mode!=='desafio'||S.screen!=='play'||S.ans)return;
+  tTot=Math.max(5,10-S.i*.25);tEnd=Date.now()+tTot*1000;tick();
+}
+function tick(){
+  const l=(tEnd-Date.now())/1000;
+  $('tbar').style.width=Math.max(0,l/tTot*100)+'%';
+  if(l<=0){timer=null;answer('tempo');return}
+  timer=requestAnimationFrame(tick);
+}
+function stopTimer(){if(timer)cancelAnimationFrame(timer);timer=null}
+
+/* ---------- banco de dados ---------- */
+async function put(col,data){
+  if(!db)return'off';
+  let ref;
+  try{ref=db.collection(col).doc()}catch(e){return'erro'}
+  for(let k=0;k<2;k++){
+    try{await ref.set(data);return'ok'}
+    catch(e){if(e?.code!=='unavailable'||k)return e?.code||'erro';await new Promise(r=>setTimeout(r,700+Math.random()*900))}
+  }
+  return'erro';
+}
+async function saveGame(){
+  const g=S.gid,cats={};
+  RULES.forEach(r=>{const l=S.log.filter(x=>x[0]===r[0]);if(l.length)cats[r[0]]=[l.filter(x=>x[1]).length,l.length]});
+  const res=await put('partidas',{mat:S.op.mat,nome:S.op.nome,modo:S.mode,pts:S.pts,acertos:S.hits,total:R.total,pct:Math.round(S.hits/R.total*100),maiorSeq:S.maxSeq,sacas:S.lacres.length,lacres:S.lacres.map(l=>l.num),cats,ts:Date.now(),dia:dia(Date.now()),conta:conta||null});
+  if(S.gid===g&&S.screen==='end'){S.saved=res;drawEnd()}
+}
+function registerLogin(op){
+  put('acessos',{mat:op.mat,nome:op.nome,ts:Date.now(),dia:dia(Date.now()),conta:conta||null});
+}
+function setDb(s){dbState=s;drawDbNote()}
+(async()=>{
+  const c=window.claude;
+  if(!c?.use){setDb('off');return}
+  const to=setTimeout(()=>{if(dbState==='wait')setDb('slow')},10000);
+  try{db=await c.use('db')}catch(e){db=null}
+  try{const u=await c.use('user');conta=u?await u.id():null}catch(e){conta=null}
+  if(!db){clearTimeout(to);setDb('off');return}
+  db.collection('partidas').orderBy('ts','desc').limit(1000).onSnapshot(s=>{
+    partidas=s.docs.map(d=>d.data()||{});
+    if(!s.metadata.fromCache){clearTimeout(to);setDb('on')}else if(dbState==='wait')setDb('cache');
+    drawBoard();
+  },()=>{clearTimeout(to);setDb('err')});
+  db.collection('acessos').orderBy('ts','desc').limit(300).onSnapshot(s=>{acessos=s.docs.map(d=>d.data()||{});drawBoard()},()=>{});
+})();
+
+/* ---------- desenho ---------- */
+function drawPkg(){
+  const p=S.pkg,w=$('pkgwrap');
+  if(!p||S.screen==='login'||S.screen==='start'&&!S.ans){w.innerHTML='';lastCod=null;return}
+  if(lastCod!==p.cod){
+    lastCod=p.cod;
+    w.innerHTML=`<div id="pkg" class="pkg new t${p.tam}${p.est==='rasgada'?' rasg':''}"><i class="tape"></i>${p.etq?'<span class="mini"></span>':''}${p.tipo==='frágil'?'<span class="stk fr">FRÁGIL</span>':''}${p.tipo==='líquido'?'<span class="stk lq">↑↑ LÍQUIDO</span>':''}${p.est==='rasgada'?'<i class="tear"></i>':''}${p.est==='molhada'?'<i class="wet"></i>':''}</div>`;
+    $('pkg').addEventListener('animationend',e=>e.target.classList.remove('new'));
+  }
+  const el=$('pkg'),a=S.ans;
+  el.classList.toggle('go-in',!!a&&(a.c==='na'||a.c==='fechar'));
+  el.classList.toggle('go-out',!!a&&a.c!=='na'&&a.c!=='fechar');
+}
+function drawRead(){
+  const p=S.pkg;
+  if(!p||S.screen!=='play'&&S.screen!=='end'){$('read').innerHTML='<div class="wide"><small>Etiqueta</small><b>Aguardando pacote</b></div>';return}
+  $('read').innerHTML=`<div class="wide"><small>Destino na etiqueta${p.etq?' · '+esc(p.cod):''}</small><b class="${p.etq?'':'no'}">${p.etq?esc(p.dest):'Sem etiqueta'}</b></div>
+  <div><small>Peso</small><b>${kg(p.peso)}</b></div>
+  <div><small>Tamanho</small><b>${TAM[p.tam]}</b></div>
+  <div><small>Embalagem</small><b>${p.est}</b></div>
+  <div><small>Aviso na caixa</small><b>${p.tipo==='comum'?'nenhum':p.tipo}</b></div>`;
+}
+function drawSack(){
+  const lac=S.screen==='play'&&S.ans?.lac,s=lac||S.saca||{n:1,dest:'—',peso:0,itens:0},f=Math.min(1,s.peso/R.limiteSacaKg),h=160*f;
+  $('sack').classList.toggle('closed',!!lac);
+  $('tag').classList.toggle('closed',!!lac);
+  $('sack').setAttribute('aria-label',lac?'Saca fechada e lacrada':'Saca aberta');
+  $('fill').setAttribute('y',232-h);$('fill').setAttribute('height',h);
+  $('sealNum').textContent=lac?lac.num:'';
+  $('tSack').textContent=lac?`Saca ${s.n} · lacrada`:`Saca ${s.n} · destino`;
+  $('tDest').textContent=s.dest;
+  $('meterI').style.width=f*100+'%';
+  $('meter').classList.toggle('full',f>=.75);
+  $('tKg').textContent=(lac?`Lacre ${lac.num} · `:'')+`${kg(s.peso)} de ${R.limiteSacaKg} kg · ${s.itens} ${s.itens===1?'pacote':'pacotes'}`;
+}
+function drawFb(){
+  const fb=$('fb'),a=S.ans;
+  $('ctrlBand').classList.toggle('answered',S.screen==='play'&&!!a);
+  document.querySelectorAll('#acts button').forEach(b=>{
+    const k=b.dataset.a;
+    b.disabled=S.screen!=='play'||!!a;
+    b.classList.toggle('right',S.screen==='play'&&!!a&&k===ACT(a.c));
+    b.classList.toggle('pick',S.screen==='play'&&!!a&&!a.hit&&k===a.ch);
+  });
+  if(S.screen!=='play'||!a){
+    fb.className='';
+    fb.innerHTML='<div class="t"><h3>Confira na ordem</h3><p>Embalagem e etiqueta, frágil ou líquido, tamanho e peso, destino, e por fim o peso da saca.</p></div>';
+    return;
+  }
+  fb.className=a.hit?'ok':'bad';
+  const title=a.hit?`Certo: ${lbl(a.c)}. +${a.gain}`:a.ch==='tempo'?`Tempo esgotado. Era ${lbl(a.c)}`:`Não era isso. Era ${lbl(a.c)}`;
+  fb.innerHTML=`<div class="t"><h3>${title}</h3><p>${!a.hit&&a.ch!=='tempo'?'Você marcou: '+lbl(a.ch)+'. ':''}${esc(a.msg)}</p></div><button class="btn" id="bNext">${S.i+1>=R.total?'Ver resultado':'Próximo pacote'}</button>`;
+  $('bNext').onclick=next;
+}
+const SAVED={saving:'Salvando a partida no ranking…',ok:'Partida salva no ranking.',off:'Sem conexão com o banco: esta partida não foi salva.',invalid_argument:'Sua conta não tem permissão para salvar. Peça ao dono da página acesso de Colaborador.',quota_exceeded:'O banco de pontuação está cheio: a partida não foi salva.'};
+function drawEnd(){
+  if(S.screen!=='end'){$('endCard').innerHTML='';return}
+  const pct=Math.round(S.hits/R.total*100);
+  const agg=RULES.map(r=>{const l=S.log.filter(x=>x[0]===r[0]);return{r,t:l.length,h:l.filter(x=>x[1]).length}}).filter(x=>x.t);
+  const weak=agg.filter(x=>x.h<x.t).sort((a,b)=>a.h/a.t-b.h/b.t)[0];
+  const other=S.mode==='treino'?'desafio':'treino';
+  $('endCard').innerHTML=`<h2>${pct>=90?'Saca bem montada':pct>=70?'Quase lá':'Vale treinar mais'}: ${pct}% de acerto</h2>
+  <p>${esc(S.op.nome)} · modo ${S.mode}</p>
+  <div class="res">
+    <div><small>Pontos</small><b>${S.pts}</b></div>
+    <div><small>Acertos</small><b>${S.hits}/${R.total}</b></div>
+    <div><small>Maior sequência</small><b>${S.maxSeq}</b></div>
+    <div><small>Sacas lacradas</small><b>${S.lacres.length}</b></div>
+  </div>
+  ${S.lacres.length?`<div class="chips">${S.lacres.map(l=>`<span>${l.num} · saca ${l.n} · ${kg(l.peso)}</span>`).join('')}</div>`:''}
+  <p><strong>Acertos por tipo de pacote</strong></p>
+  <div class="cats">${agg.map(x=>`<div class="cat"><span>${NOME[x.r[0]]}</span><span class="bar"><i class="${x.h/x.t<.7?'lo':''}" style="width:${x.h/x.t*100}%"></i></span><span>${x.h}/${x.t}</span></div>`).join('')}</div>
+  ${weak?`<div class="rev"><strong>Revise: ${NOME[weak.r[0]]}.</strong> ${weak.r[1]} ${weak.r[3]}</div>`:'<div class="rev"><strong>Nenhum erro nesta rodada.</strong></div>'}
+  <p class="saved">${SAVED[S.saved]||'Não foi possível salvar a partida agora.'}</p>
+  <div class="row"><button class="btn y" id="bAgain">Jogar de novo</button><button class="btn" id="bOther">Modo ${other}</button><button class="btn" id="bRank">Ver ranking</button></div>`;
+  $('bAgain').onclick=()=>start(S.mode);
+  $('bOther').onclick=()=>start(other);
+  $('bRank').onclick=()=>$('ranking').scrollIntoView({behavior:'smooth'});
+}
+function drawDbNote(){
+  const t={wait:'Abrindo o ranking…',slow:'O banco de pontuação ainda não respondeu. O ranking pode estar desatualizado.',cache:'Mostrando a última cópia salva; atualizando…',on:'Atualiza sozinho quando alguém termina uma partida.',off:'Sem conexão com o banco nesta tela: o jogo funciona, mas as partidas não são salvas.',err:'Não foi possível ler o ranking agora.'}[dbState];
+  $('dbNote').textContent=t;
+  $('dbStart').textContent=dbState==='off'?'Sem conexão com o banco: a pontuação não será salva nesta tela.':'Ao final de cada rodada, a pontuação vai para o ranking.';
+  drawBoard();
+}
+function drawBoard(){
+  const now=Date.now(),hoje=dia(now);
+  const since=B.per==='hoje'?new Date(new Date().setHours(0,0,0,0)).getTime():B.per==='7d'?now-7*864e5:0;
+  const rows=partidas.filter(p=>p.modo===B.modo&&+p.ts>=since);
+  const by={};
+  rows.forEach(p=>{
+    const k=String(p.mat);
+    const o=by[k]||(by[k]={mat:k,nome:p.nome,best:0,n:0,soma:0,ts:0});
+    o.best=Math.max(o.best,+p.pts||0);o.n++;o.soma+=+p.pct||0;
+    if(+p.ts>o.ts){o.ts=+p.ts;o.nome=p.nome}
+  });
+  const list=Object.values(by).sort((a,b)=>b.best-a.best||b.soma/b.n-a.soma/a.n).slice(0,10);
+  $('rank').innerHTML=list.length?list.map((o,i)=>{const m=Math.round(o.soma/o.n);return`<li><span class="pos">${i+1}</span><span class="nm">${esc(o.nome)}<small>${o.n} ${o.n===1?'partida':'partidas'} · média ${m}% de acerto</small></span><span class="pt">${o.best}<small>melhor</small></span><span class="acc"><i style="width:${Math.max(0,Math.min(100,m))}%"></i></span></li>`}).join('')
+    :`<li class="empty" style="display:block">${dbState==='off'?'O ranking não está disponível neste navegador.':`Nenhuma partida no modo ${B.modo} neste período. Jogue uma rodada para abrir o ranking.`}</li>`;
+  const ult=partidas.slice(0,12);
+  $('last').tBodies[0].innerHTML=ult.length?ult.map(p=>`<tr><td>${quando(+p.ts)}</td><td>${esc(p.nome)}</td><td>${esc(p.modo)}</td><td class="n">${+p.pts||0}</td><td class="n">${+p.pct||0}%</td></tr>`).join(''):'<tr><td colspan="5">Nenhuma partida ainda.</td></tr>';
+  const aH=acessos.filter(a=>a.dia===hoje);
+  $('tJog').textContent=new Set(aH.map(a=>String(a.mat))).size;
+  $('tPar').textContent=partidas.filter(p=>p.dia===hoje).length;
+  $('tAce').textContent=aH.length;
+  $('acl').innerHTML=acessos.slice(0,8).map(a=>`<li>${esc(a.nome)} · ${quando(+a.ts)}</li>`).join('')||'<li>Nenhuma entrada registrada ainda.</li>';
+  [['fDes','desafio'],['fTre','treino']].forEach(([id,v])=>$(id).setAttribute('aria-pressed',B.modo===v));
+  [['pHoje','hoje'],['p7','7d'],['pTudo','tudo']].forEach(([id,v])=>$(id).setAttribute('aria-pressed',B.per===v));
+}
+function render(){
+  $('game').dataset.screen=S.screen;document.body.dataset.screen=S.screen;
+  $('mInfo').textContent=S.screen==='play'?`Pacote ${S.i+1}/${R.total} · ${S.pts} pts · seq. ${S.seq}`:'';
+  $('lbl0').textContent=S.screen==='play'?`Pacote ${S.i+1}/${R.total} · ${S.pts} pontos · sequência ${S.seq}`:'Esteira';
+  const play=S.screen==='play'||S.screen==='end';
+  $('sCnt').textContent=play?`${Math.min(S.i+1,R.total)}/${R.total}`:`0/${R.total}`;
+  $('sPts').textContent=play?S.pts:0;
+  $('sAcc').textContent=play?S.hits:0;
+  $('sSeq').textContent=play?S.seq:0;
+  $('who').hidden=!S.op;
+  if(S.op)$('whoTxt').textContent=`Jogando: ${S.op.nome}`;
+  if(S.op)$('hello').textContent=`Pronto, ${S.op.nome.split(' ')[0]}?`;
+  $('tbarWrap').style.visibility=S.mode==='desafio'&&S.screen==='play'?'visible':'hidden';
+  if(S.screen!=='play')$('tbar').style.width='0';
+  drawPkg();drawRead();drawSack();drawFb();drawEnd();
+}
+
+/* ---------- eventos ---------- */
+$('fLogin').addEventListener('submit',e=>{
+  e.preventDefault();
+  const nome=$('fNome').value.trim().replace(/\s+/g,' ').slice(0,40),mat=nome.toLowerCase();
+  if(nome.length<2){$('lErr').textContent='Escreva um apelido.';$('fNome').focus();return}
+  $('lErr').textContent='';
+  S={screen:'start',op:{nome,mat}};S.draft=null;
+  $('fNome').value='';$('fMat').value='';
+  registerLogin(S.op);render();
+});
+['fNome','fMat'].forEach(id=>$(id).addEventListener('input',()=>{S.draft={n:$('fNome').value,m:$('fMat').value}}));
+$('bTroca').onclick=()=>{clearTimeout(adv);stopTimer();S={screen:'login'};render();$('fNome').focus()};
+$('bSair').onclick=()=>{clearTimeout(adv);stopTimer();S.screen='start';S.ans=null;render();scrollTo(0,0)};
+$('mTreino').onclick=()=>start('treino');
+$('mDesafio').onclick=()=>start('desafio');
+document.querySelectorAll('#acts button').forEach(b=>b.onclick=()=>answer(b.dataset.a));
+$('fDes').onclick=()=>{B.modo='desafio';drawBoard()};
+$('fTre').onclick=()=>{B.modo='treino';drawBoard()};
+$('pHoje').onclick=()=>{B.per='hoje';drawBoard()};
+$('p7').onclick=()=>{B.per='7d';drawBoard()};
+$('pTudo').onclick=()=>{B.per='tudo';drawBoard()};
+const KEYS={'1':'trat','2':'scut','3':'rota','4':'fechar','5':'na'};
+addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA/.test(document.activeElement?.tagName))return;
+  if(KEYS[e.key]&&S.screen==='play'&&!S.ans){e.preventDefault();answer(KEYS[e.key])}
+  else if((e.key==='Enter'||e.key===' ')&&S.screen==='play'&&S.ans&&document.activeElement?.id!=='bNext'){e.preventDefault();next()}
+});
+
+hot?.snapshot(()=>S);
+const boot=d=>{
+  if(d&&d.screen&&(d.screen==='login'||d.op&&(d.screen==='start'||d.pkg)))S=d;
+  if(S.screen==='login'&&S.draft){$('fNome').value=S.draft.n||'';$('fMat').value=S.draft.m||''}
+  render();drawDbNote();
+  if(S.screen==='play')startTimer();
+};
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body>
+</html>

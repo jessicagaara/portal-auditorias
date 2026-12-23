@@ -1,0 +1,8 @@
+# credenciais e configuração local do robô
+credentials.json
+token_google.json
+robo/config.json
+__pycache__/
+*.pyc
+erros.txt
+log.txt

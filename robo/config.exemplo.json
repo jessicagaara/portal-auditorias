@@ -1,0 +1,38 @@
+{
+  "iniciar_sozinho": true,
+  "wms_url": "https://wms.exemplo.com/",
+  "estacao_id": 0,
+  "estacao_nome": "CD_Exemplo",
+  "palavras_tela_login": ["login", "signin", "sign-in", "accounts.google", "sso"],
+  "de_hora_em_hora": true,
+  "horarios": [],
+  "intervalo_min": 60,
+  "cadeado_expira_min": 5,
+  "espera_arquivo_max_s": 300,
+  "navegador_oculto": true,
+  "planilha_controle": "ID_DA_PLANILHA_DO_PORTAL",
+  "aba_controle": "_Bot",
+  "exports": [
+    {
+      "id": "audit",
+      "nome": "Painel de Auditoria de TO (Detalhe)",
+      "planilha": "ID_DA_PLANILHA_DO_PORTAL",
+      "aba": "Export_Aud",
+      "onde": "Painel de auditoria de TO: troque a DATA para HOJE e em EXPORTAR escolha DETALHE",
+      "modo": "acumular",
+      "chave": ["Task ID", "TO Number"],
+      "dias": [3, 2, 1, 0],
+      "horarios": ["05:00", "14:00", "22:00"]
+    },
+    {
+      "id": "rh_base",
+      "nome": "RH - Base de colaboradores",
+      "tipo": "clique",
+      "url": "https://rh.exemplo.com/base-de-ativo",
+      "botao": "Exportar CSV",
+      "planilha": "ID_DA_PLANILHA_DE_RH",
+      "aba": "base-de-colaboradores",
+      "horarios": ["05:00", "14:00", "22:00"]
+    }
+  ]
+}
